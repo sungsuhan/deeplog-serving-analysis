@@ -47,8 +47,11 @@ def main() -> None:
   parser.add_argument("--group-id",   default="deeplog-consumer")
   parser.add_argument("--output",     type=Path,
                       default=Path("experiments/results/kafka_results.csv"))
-  parser.add_argument("--timeout-ms", type=int, default=5000,
-                      help="Kafka poll timeout in ms")
+  # 이 값은 "메시지가 이 시간 동안 없으면 종료"하는 기준이다. 새 consumer 그룹은 첫
+  # 메시지 전에 그룹 합류·파티션 배정을 거치는데, 5초(이전 기본값)로는 그게 끝나기
+  # 전에 종료돼 로컬에서 processed=0으로 끝났다(2026-11-30 확인). 30초면 정상 처리.
+  parser.add_argument("--timeout-ms", type=int, default=30000,
+                      help="이 시간(ms) 동안 새 메시지가 없으면 종료")
   args = parser.parse_args()
 
   args.output.parent.mkdir(parents=True, exist_ok=True)
