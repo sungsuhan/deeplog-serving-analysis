@@ -1,0 +1,23 @@
+dataset=bgl duration=30s concurrency=[1 4 8 16 32 64] cycles=5
+started_at=2026-11-28T02:06:40Z
+cycle=1 dataset=bgl order=fastapi triton bentoml
+cycle=1 framework=fastapi served_dataset=bgl
+cycle=1 framework=triton served_dataset=bgl
+cycle=1 framework=bentoml served_dataset=bgl
+cycle=2 dataset=bgl order=triton bentoml fastapi
+cycle=2 framework=triton served_dataset=bgl
+cycle=2 framework=bentoml served_dataset=bgl
+cycle=2 framework=fastapi served_dataset=bgl
+cycle=3 dataset=bgl order=triton fastapi bentoml
+cycle=3 framework=triton served_dataset=bgl
+cycle=3 framework=fastapi served_dataset=bgl
+cycle=3 framework=bentoml served_dataset=bgl
+cycle=4 dataset=bgl order=bentoml triton fastapi
+cycle=4 framework=bentoml served_dataset=bgl
+cycle=4 framework=triton served_dataset=bgl
+cycle=4 framework=fastapi served_dataset=bgl
+cycle=5 dataset=bgl order=bentoml triton fastapi
+cycle=5 framework=bentoml served_dataset=bgl
+cycle=5 framework=triton served_dataset=bgl
+cycle=5 framework=fastapi served_dataset=bgl
+finished_at=2026-11-28T02:59:45Z
