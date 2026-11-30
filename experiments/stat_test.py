@@ -113,7 +113,13 @@ def main() -> None:
   args = parser.parse_args()
 
   df = load_results(args.results_dir)
-  n_cycles = df["cycle"].nunique()
+  # 사이클 수는 이 데이터셋에서 프레임워크별로 센다 — cycle*/ 디렉토리 전체를 세면
+  # 다른 데이터셋이나 특정 프레임워크만 재측정한 사이클(HDFS Triton cycle6~8)까지
+  # 포함돼 실제 표본 크기(n_a/n_b)보다 크게 출력된다(2026-11-30 수정, 출력만 해당 —
+  # 검정 자체는 원래부터 그룹별 실제 표본으로 계산했다).
+  per_fw = (df[df["dataset"] == args.dataset]
+            .groupby("framework")["cycle"].nunique())
+  n_cycles = int(per_fw.min()) if not per_fw.empty else 0
   print(f"[stat_test] dataset={args.dataset}  cycles={n_cycles}  "
         f"concurrency={args.concurrency}")
   if n_cycles < 3:
@@ -129,9 +135,9 @@ def main() -> None:
   result_df.to_csv(out_path, index=False)
   print(f"\n[stat_test] {len(result_df)}건 검정 완료 -> {out_path}")
 
-  n1 = n2 = n_cycles
+  n1, n2 = int(result_df["n_a"].min()), int(result_df["n_b"].min())
   print(
-    f"\n[주의] 사이클 수(n={n_cycles})가 곧 검정의 표본 크기입니다. "
+    f"\n[주의] 사이클 수(프레임워크별 n={ {k: int(v) for k, v in per_fw.items()} })가 곧 검정의 표본 크기입니다. "
     f"n={n1} vs n={n2}에서 Mann-Whitney U(양측)가 도달 가능한 최소 p-value는 "
     f"약 {_min_reachable_p(n1, n2):.3f}입니다 - 이보다 작은 값이 안 나온다고 "
     "차이가 없다는 뜻은 아니며, 사이클 수를 늘리지 않는 한 통계적 유의성 판정 "
