@@ -21,6 +21,9 @@ REGION="${AWS_REGION:-ap-northeast-2}"
 INSTANCE_TYPE="${EC2_INSTANCE_TYPE:-g4dn.xlarge}"
 AMI_ID="${EC2_AMI_ID:-}"
 VOLUME_SIZE_GB="${EC2_VOLUME_SIZE_GB:-100}"
+# user-data 스크립트. 기본은 GPU 서버용 setup_instance.sh. 클라이언트 분리 측정의
+# 부하 클라이언트(GPU 없음)는 setup_client.sh를 준다(2026-12-05 추가).
+USER_DATA_FILE="${EC2_USER_DATA_FILE:-$SCRIPT_DIR/setup_instance.sh}"
 
 : "${EC2_SUBNET_ID:?EC2_SUBNET_ID 환경변수를 설정하세요 (예: subnet-0123abcd)}"
 : "${EC2_SECURITY_GROUP_ID:?EC2_SECURITY_GROUP_ID 환경변수를 설정하세요 (22/8000/3000/8001/8002/9092 인바운드 필요)}"
@@ -40,7 +43,7 @@ if [[ -z "$AMI_ID" ]]; then
   echo "[launch] AMI: $AMI_ID"
 fi
 
-echo "[launch] 온디맨드 인스턴스 기동 중 (type=$INSTANCE_TYPE, ~\$0.647/h) ..."
+echo "[launch] 온디맨드 인스턴스 기동 중 (type=$INSTANCE_TYPE, user-data=$(basename "$USER_DATA_FILE")) ..."
 INSTANCE_ID=$(aws ec2 run-instances \
   --region "$REGION" \
   --image-id "$AMI_ID" \
@@ -49,7 +52,7 @@ INSTANCE_ID=$(aws ec2 run-instances \
   --security-group-ids "$EC2_SECURITY_GROUP_ID" \
   --subnet-id "$EC2_SUBNET_ID" \
   --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"VolumeSize\":$VOLUME_SIZE_GB,\"VolumeType\":\"gp3\",\"DeleteOnTermination\":true}}]" \
-  --user-data "$(cat "$SCRIPT_DIR/setup_instance.sh")" \
+  --user-data "$(cat "$USER_DATA_FILE")" \
   --count 1 \
   --query 'Instances[0].InstanceId' \
   --output text)

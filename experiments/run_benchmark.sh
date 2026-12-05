@@ -38,6 +38,15 @@
 # 않는다는 규칙(CLAUDE.md)을 지키려고 출력 위치만 바꾼다. 공식 측정(EC2)은 지정하지
 # 않고 기본값 그대로 실행한다.
 #   RESULTS_DIR=/tmp/dryrun DURATION=5 CONCURRENCY=1 CYCLES=1 bash experiments/run_benchmark.sh bgl
+#
+# 보조 실험용 환경변수 (2026-12-05 추가 — 지정하지 않으면 본 측정과 동작이 같다):
+#   FRAMEWORKS    측정할 프레임워크 목록(공백 구분). 기본 "fastapi bentoml triton".
+#                 triton-native = 래퍼 없이 Triton을 직접 호출(benchmark.py 참고).
+#   SERVER_HOST   서빙 서버 주소. 기본 localhost. 부하 클라이언트를 다른 인스턴스에서
+#                 돌릴 때(클라이언트 분리 측정) 서버의 사설 IP를 준다. 이때 컨테이너
+#                 제어·docker stats는 DOCKER_HOST=ssh://user@서버 로 원격 데몬을 쓴다.
+#   GPU_SSH_HOST  nvidia-smi를 실행할 ssh 대상(user@서버). 지정하면 클라이언트 CPU
+#                 사용률 기록(--log-client-cpu)도 함께 켠다.
 set -euo pipefail
 
 DATASET="${1:-all}"
@@ -49,20 +58,35 @@ RESULTS_DIR="${RESULTS_DIR:-experiments/results}"
 PYTHON="python"
 COMPOSE_FILE="docker/docker-compose.yml"
 HEALTH_TIMEOUT_S="${HEALTH_TIMEOUT_S:-120}"
+SERVER_HOST="${SERVER_HOST:-localhost}"
+GPU_SSH_HOST="${GPU_SSH_HOST:-}"
 
-FRAMEWORKS=("fastapi" "bentoml" "triton")
+read -r -a FRAMEWORKS <<< "${FRAMEWORKS:-fastapi bentoml triton}"
 
 declare -A ENDPOINT=(
-  [fastapi]="http://localhost:8000"
-  [bentoml]="http://localhost:3000"
-  [triton]="http://localhost:8002"
+  [fastapi]="http://$SERVER_HOST:8000"
+  [bentoml]="http://$SERVER_HOST:3000"
+  [triton]="http://$SERVER_HOST:8002"
+  [triton-native]="http://$SERVER_HOST:8001"
 )
+for fw in "${FRAMEWORKS[@]}"; do
+  [[ -n "${ENDPOINT[$fw]:-}" ]] || { echo "[FAIL] 알 수 없는 프레임워크: $fw"; exit 1; }
+done
+
+EXTRA_BENCH_ARGS=()
+if [[ -n "$GPU_SSH_HOST" ]]; then
+  EXTRA_BENCH_ARGS+=(--gpu-ssh-host "$GPU_SSH_HOST" --log-client-cpu)
+fi
 
 mkdir -p "$RESULTS_DIR"
 MANIFEST="$RESULTS_DIR/run_manifest_$(date +%Y%m%d_%H%M%S).txt"
 {
   echo "dataset=$DATASET duration=${DURATION}s concurrency=[$CONCURRENCY] cycles=$CYCLES"
   echo "started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  # 기본값과 다를 때만 기록 — 본 측정 manifest 형식은 그대로 유지
+  if [[ "${FRAMEWORKS[*]}" != "fastapi bentoml triton" || "$SERVER_HOST" != localhost || -n "$GPU_SSH_HOST" ]]; then
+    echo "frameworks=[${FRAMEWORKS[*]}] server_host=$SERVER_HOST gpu_ssh_host=${GPU_SSH_HOST:-none} docker_host=${DOCKER_HOST:-local} client=$(hostname)"
+  fi
 } | tee "$MANIFEST"
 
 # ── 컨테이너 기동/종료 헬퍼 ────────────────────────────────────────────────────
@@ -105,7 +129,7 @@ wait_for_health() {
 
 wait_for_triton_ready() {
   local waited=0
-  until curl -sf --max-time 5 "http://localhost:8001/v2/health/ready" > /dev/null 2>&1; do
+  until curl -sf --max-time 5 "http://$SERVER_HOST:8001/v2/health/ready" > /dev/null 2>&1; do
     sleep 2
     waited=$((waited + 2))
     if (( waited >= HEALTH_TIMEOUT_S )); then
@@ -144,7 +168,10 @@ run_framework() {
   echo "═══════════════════════════════════════════════"
 
   local services monitor_container
-  if [[ "$framework" == "triton" ]]; then
+  # health·서빙 데이터셋 확인용 주소. triton-native는 Triton 서버에 dataset 필드가
+  # 없어서 래퍼를 잠깐 띄워 래퍼 /health로 확인한 뒤, 측정 전에 래퍼를 내린다.
+  local check_endpoint="$endpoint" check_label="$framework"
+  if [[ "$framework" == "triton" || "$framework" == "triton-native" ]]; then
     services=(triton triton-wrapper)
     echo "  [up] triton (모델 로드 대기)"
     compose_up triton
@@ -155,19 +182,23 @@ run_framework() {
     echo "  [up] triton-wrapper"
     compose_up triton-wrapper
     monitor_container="$(container_id triton)"
+    if [[ "$framework" == "triton-native" ]]; then
+      check_endpoint="${ENDPOINT[triton]}"
+      check_label="triton"
+    fi
   else
     services=("$framework")
     compose_up "$framework"
     monitor_container="$(container_id "$framework")"
   fi
 
-  if ! wait_for_health "$endpoint" "$framework"; then
+  if ! wait_for_health "$check_endpoint" "$check_label"; then
     compose_down "${services[@]}"
     return 0
   fi
 
   local served
-  served="$(served_dataset "$endpoint" "$framework" || true)"
+  served="$(served_dataset "$check_endpoint" "$check_label" || true)"
   if [[ "$served" != "$dataset" ]]; then
     echo "[ABORT] $framework 서버가 '$served' 모델을 서빙 중 (기대값: $dataset)."
     echo "        save_model.py / setup_model.py를 --dataset $dataset로 실행했는지 확인하세요."
@@ -177,6 +208,11 @@ run_framework() {
   echo "  $framework 서빙 데이터셋 확인: $served"
   echo "cycle=$cycle framework=$framework served_dataset=$served" >> "$MANIFEST"
 
+  if [[ "$framework" == "triton-native" ]]; then
+    echo "  [down] triton-wrapper (triton-native는 래퍼 없이 측정)"
+    compose_down triton-wrapper
+  fi
+
   $PYTHON experiments/benchmark.py \
     --framework   "$framework" \
     --endpoint    "$endpoint" \
@@ -185,7 +221,8 @@ run_framework() {
     --duration    "$DURATION" \
     --output      "$out_dir" \
     --container   "$monitor_container" \
-    --monitor-gpu
+    --monitor-gpu \
+    "${EXTRA_BENCH_ARGS[@]}"
 
   echo "  [down] $framework"
   compose_down "${services[@]}"

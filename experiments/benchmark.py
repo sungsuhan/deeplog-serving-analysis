@@ -31,13 +31,31 @@ concurrency sweep: 1 → 4 → 8 → 16 → 32 → 64
     --framework fastapi --endpoint http://localhost:8000 \\
     --dataset hdfs --concurrency 1 4 8 16 32 64 --duration 30 \\
     --container <docker-container-id-or-name> --monitor-gpu
+
+보조 실험용 옵션 (2026-12-05 추가 — 지정하지 않으면 본 측정과 동작이 같다):
+  --framework triton-native
+    래퍼 없이 Triton 서버(HTTP v2, 바이너리 텐서 확장)를 직접 호출한다. 래퍼가
+    하던 one-hot 인코딩은 측정 전에 payload마다 한 번 미리 만들어 두고, 타이머에는
+    Triton 호출(요청 전송~응답 수신)만 들어간다. 같은 세션의 triton(래퍼 경유)과
+    비교해 래퍼 비용을 분해하는 용도이며, 응답 스키마가 다르므로 세 프레임워크
+    본 비교를 대체하지 않는다. --endpoint는 Triton HTTP 주소(예: :8001).
+  --gpu-ssh-host user@host
+    nvidia-smi를 ssh로 원격 실행한다 — 부하 클라이언트를 서버와 다른 인스턴스에서
+    돌릴 때(클라이언트 분리 측정) GPU는 서버 쪽에 있기 때문. docker stats는
+    DOCKER_HOST 환경변수로 원격 데몬을 가리키면 그대로 동작한다.
+  --log-client-cpu
+    부하 클라이언트 프로세스·호스트의 CPU 사용률을 함께 기록한다(클라이언트가
+    병목이 아니었음을 보이기 위함). 지정 시 CSV에 client_* 컬럼이 추가된다.
 """
 
 import argparse
 import asyncio
 import csv
+import json
+import os
 import random
 import re
+import struct
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -69,6 +87,61 @@ def _load_payloads(dataset: str, n_samples: int = 2000) -> list[dict]:
   return payloads
 
 
+# ── triton-native: Triton HTTP v2 바이너리 요청을 미리 만들어 둔다 ──────────────
+_TRITON_MODEL = "deeplog"
+
+
+def _triton_model_shape(endpoint: str) -> tuple[int, int]:
+  """Triton 모델 메타데이터에서 (window-1, num_classes)를 읽는다.
+  입력 텐서 shape은 [-1, window-1, num_classes] (config.pbtxt, dynamic batching)."""
+  resp = httpx.get(f"{endpoint}/v2/models/{_TRITON_MODEL}", timeout=10.0)
+  resp.raise_for_status()
+  shape = resp.json()["inputs"][0]["shape"]
+  return int(shape[-2]), int(shape[-1])
+
+
+def _build_triton_bodies(endpoint: str, payloads: list[dict]
+                         ) -> tuple[list[tuple[bytes, int]], int]:
+  """payload마다 래퍼(serving/triton/app.py)와 같은 one-hot FP32 텐서를 만들고,
+  tritonclient가 보내는 것과 같은 형식(JSON 헤더 + raw 바이너리)의 요청 본문으로
+  직렬화한다. 측정 전에 한 번만 수행하므로 인코딩 비용은 타이머에 들어가지 않는다.
+  반환: ([(본문, JSON 헤더 길이), ...], num_classes)"""
+  seq_len, num_classes = _triton_model_shape(endpoint)
+  bodies = []
+  for p in payloads:
+    keys = p["log_keys"]
+    if len(keys) != seq_len:
+      raise ValueError(f"log_keys 길이 {len(keys)} != Triton 입력 {seq_len}")
+    x = np.zeros((1, seq_len, num_classes), dtype=np.float32)
+    for i, k in enumerate(keys):
+      x[0, i, k] = 1.0
+    raw = x.tobytes()
+    header = json.dumps({
+      "inputs": [{
+        "name": "input__0", "shape": list(x.shape), "datatype": "FP32",
+        "parameters": {"binary_data_size": len(raw)},
+      }],
+      "outputs": [{"name": "output__0", "parameters": {"binary_data": True}}],
+    }).encode()
+    bodies.append((header + raw, len(header)))
+  print(f"  [triton-native] 입력 shape=(1, {seq_len}, {num_classes})  "
+        f"요청 본문 {len(bodies[0][0])} bytes  ({len(bodies)}개 미리 생성)")
+  return bodies, num_classes
+
+
+def _check_triton_response(resp: httpx.Response, num_classes: int) -> None:
+  """응답이 output__0 로짓(num_classes개 FP32)을 담고 있는지 확인한다(최초 1회)."""
+  hlen = int(resp.headers["Inference-Header-Content-Length"])
+  meta = json.loads(resp.content[:hlen])
+  out = meta["outputs"][0]
+  n_bytes = out["parameters"]["binary_data_size"]
+  if out["name"] != "output__0" or n_bytes != num_classes * 4:
+    raise RuntimeError(f"Triton 응답 형식이 예상과 다름: {meta}")
+  logits = struct.unpack(f"<{num_classes}f", resp.content[hlen:hlen + n_bytes])
+  if not all(np.isfinite(logits)):
+    raise RuntimeError("Triton 응답 로짓에 NaN/inf가 있음")
+
+
 # ── 자원 사용률(CPU/메모리/GPU) 샘플링 ─────────────────────────────────────────
 _MEM_UNIT_TO_MB = {"B": 1e-6, "KB": 1e-3, "MB": 1.0, "GB": 1000.0,
                    "KiB": 1 / 1024, "MiB": 1.0, "GiB": 1024.0}
@@ -97,7 +170,18 @@ async def _run_cmd(*args: str) -> str | None:
     return None
 
 
-async def _sample_once(container: str | None, monitor_gpu: bool) -> dict:
+_PROC = psutil.Process()
+
+
+def _prime_client_cpu() -> None:
+  """psutil.cpu_percent(interval=None)는 첫 호출이 항상 0이라 미리 한 번 호출한다."""
+  psutil.cpu_percent(interval=None)
+  _PROC.cpu_percent(interval=None)
+
+
+async def _sample_once(container: str | None, monitor_gpu: bool,
+                       gpu_ssh_host: str | None = None,
+                       client_cpu: bool = False) -> dict:
   """CPU·메모리·GPU 사용률을 한 시점에 대해 샘플링한다."""
   sample = {
     "timestamp_unix":  time.time(),
@@ -106,6 +190,10 @@ async def _sample_once(container: str | None, monitor_gpu: bool) -> dict:
     "gpu_util_pct":    None,
     "gpu_mem_used_mb": None,
   }
+  if client_cpu:
+    # 직전 호출 이후 구간의 평균. host는 전체 코어 기준 %, process는 코어 1개=100%.
+    sample["client_host_cpu_pct"] = psutil.cpu_percent(interval=None)
+    sample["client_proc_cpu_pct"] = _PROC.cpu_percent(interval=None)
 
   if container:
     out = await _run_cmd(
@@ -126,11 +214,14 @@ async def _sample_once(container: str | None, monitor_gpu: bool) -> dict:
     sample["mem_used_mb"] = psutil.virtual_memory().used / 1e6
 
   if monitor_gpu:
-    out = await _run_cmd(
-      "nvidia-smi",
-      "--query-gpu=utilization.gpu,memory.used",
-      "--format=csv,noheader,nounits",
-    )
+    smi = ("nvidia-smi", "--query-gpu=utilization.gpu,memory.used",
+           "--format=csv,noheader,nounits")
+    if gpu_ssh_host:
+      # ControlMaster로 연결을 재사용해 매 샘플마다 ssh 핸드셰이크를 하지 않는다.
+      smi = ("ssh", "-o", "BatchMode=yes", "-o", "ControlMaster=auto",
+             "-o", "ControlPath=/tmp/bench-ssh-%r@%h:%p", "-o", "ControlPersist=120",
+             gpu_ssh_host, *smi)
+    out = await _run_cmd(*smi)
     if out:
       first_line = out.splitlines()[0]  # 다중 GPU면 GPU 0만 사용
       try:
@@ -150,6 +241,8 @@ async def _resource_sampler(
   level_state: dict,
   samples: list[dict],
   stop_event: asyncio.Event,
+  gpu_ssh_host: str | None = None,
+  client_cpu: bool = False,
 ) -> None:
   """
   벤치마크가 도는 동안 백그라운드에서 주기적으로 자원 사용률을 기록한다.
@@ -158,7 +251,7 @@ async def _resource_sampler(
   concurrency 구간과 자원 사용률을 시간으로 대조할 수 있게 한다.
   """
   while not stop_event.is_set():
-    sample = await _sample_once(container, monitor_gpu)
+    sample = await _sample_once(container, monitor_gpu, gpu_ssh_host, client_cpu)
     sample["concurrency"] = level_state.get("concurrency")
     samples.append(sample)
     try:
@@ -167,7 +260,8 @@ async def _resource_sampler(
       pass
 
 
-def _summarize_resources(samples: list[dict], t_start: float, t_end: float) -> dict:
+def _summarize_resources(samples: list[dict], t_start: float, t_end: float,
+                         client_cpu: bool = False) -> dict:
   """[t_start, t_end] 구간에 속하는 샘플만 모아 평균/최댓값을 계산한다."""
   window = [s for s in samples if t_start <= s["timestamp_unix"] <= t_end]
 
@@ -175,7 +269,7 @@ def _summarize_resources(samples: list[dict], t_start: float, t_end: float) -> d
     vals = [s[key] for s in window if s.get(key) is not None]
     return round(fn(vals), 2) if vals else None
 
-  return {
+  agg = {
     "cpu_pct_mean":         _agg("cpu_pct", lambda v: sum(v) / len(v)),
     "cpu_pct_max":          _agg("cpu_pct", max),
     "mem_used_mb_mean":     _agg("mem_used_mb", lambda v: sum(v) / len(v)),
@@ -183,6 +277,11 @@ def _summarize_resources(samples: list[dict], t_start: float, t_end: float) -> d
     "gpu_util_pct_max":     _agg("gpu_util_pct", max),
     "gpu_mem_used_mb_mean": _agg("gpu_mem_used_mb", lambda v: sum(v) / len(v)),
   }
+  if client_cpu:
+    agg["client_host_cpu_pct_mean"] = _agg("client_host_cpu_pct", lambda v: sum(v) / len(v))
+    agg["client_proc_cpu_pct_mean"] = _agg("client_proc_cpu_pct", lambda v: sum(v) / len(v))
+    agg["client_proc_cpu_pct_max"]  = _agg("client_proc_cpu_pct", max)
+  return agg
 
 
 async def _run_concurrency_level(
@@ -191,6 +290,7 @@ async def _run_concurrency_level(
   concurrency: int,
   duration_s: int,
   level_state: dict | None = None,
+  triton_bodies: list[tuple[bytes, int]] | None = None,
 ) -> dict:
   """
   고정 concurrency로 duration_s 초 동안 Closed-loop 부하를 가한다.
@@ -198,7 +298,13 @@ async def _run_concurrency_level(
   asyncio.Semaphore로 동시 요청 수를 제한:
     Semaphore(N) → 최대 N개의 코루틴이 동시에 await 상태로 대기.
     하나가 완료되면 세마포어가 해제되어 다음 요청이 즉시 시작.
+
+  triton_bodies가 주어지면(triton-native) payloads 대신 미리 만든 Triton
+  바이너리 요청을 /v2/models/deeplog/infer로 보낸다. 그 외 동작은 동일.
   """
+  if triton_bodies is not None:
+    payloads = triton_bodies  # 순환 인덱싱만 공유
+    infer_url = f"{endpoint}/v2/models/{_TRITON_MODEL}/infer"
   if level_state is not None:
     level_state["concurrency"] = concurrency
   t_level_start = time.time()  # 자원 사용률 샘플과 대조할 wall-clock 시작 시각
@@ -209,12 +315,19 @@ async def _run_concurrency_level(
   payload_it = 0
   semaphore  = asyncio.Semaphore(concurrency)
 
-  async def _one_request(client: httpx.AsyncClient, payload: dict) -> None:
+  async def _one_request(client: httpx.AsyncClient, payload) -> None:
     nonlocal errors, payload_it
     async with semaphore:
       t0 = time.perf_counter()
       try:
-        resp = await client.post(f"{endpoint}/predict", json=payload)
+        if triton_bodies is None:
+          resp = await client.post(f"{endpoint}/predict", json=payload)
+        else:
+          body, header_len = payload
+          resp = await client.post(infer_url, content=body, headers={
+            "Inference-Header-Content-Length": str(header_len),
+            "Content-Type": "application/octet-stream",
+          })
         resp.raise_for_status()
         latencies.append((time.perf_counter() - t0) * 1000.0)
       except Exception:
@@ -269,19 +382,36 @@ async def _benchmark(args: argparse.Namespace) -> None:
   print(f"[Benchmark] framework={args.framework}  endpoint={args.endpoint}  "
         f"dataset={args.dataset}  payloads={len(payloads)}")
 
+  triton_bodies = None
+  if args.framework == "triton-native":
+    triton_bodies, num_classes = _build_triton_bodies(args.endpoint, payloads)
+    body, hlen = triton_bodies[0]
+    resp = httpx.post(f"{args.endpoint}/v2/models/{_TRITON_MODEL}/infer",
+                      content=body, timeout=10.0,
+                      headers={"Inference-Header-Content-Length": str(hlen),
+                               "Content-Type": "application/octet-stream"})
+    resp.raise_for_status()
+    _check_triton_response(resp, num_classes)
+    print("  [triton-native] 응답 형식 확인 (output__0 로짓)")
+
+  if args.log_client_cpu:
+    _prime_client_cpu()
+
   # 워밍업: JIT 컴파일·커넥션 풀 초기화 등을 안정시키기 위해 5초 선행 실행
   print("  워밍업 (concurrency=1, 5s) ...")
-  await _run_concurrency_level(args.endpoint, payloads, 1, 5)
+  await _run_concurrency_level(args.endpoint, payloads, 1, 5,
+                               triton_bodies=triton_bodies)
 
   # 자원 사용률 백그라운드 샘플러 — concurrency 레벨 루프와 동시에 계속 돈다
   resource_samples: list[dict] = []
   level_state: dict = {"concurrency": None}
   stop_event = asyncio.Event()
   sampler_task = None
-  if args.container or args.monitor_gpu:
+  if args.container or args.monitor_gpu or args.log_client_cpu:
     sampler_task = asyncio.create_task(_resource_sampler(
       args.container, args.monitor_gpu, args.sample_interval,
       level_state, resource_samples, stop_event,
+      gpu_ssh_host=args.gpu_ssh_host, client_cpu=args.log_client_cpu,
     ))
   else:
     print("  [자원 모니터링 비활성] --container 또는 --monitor-gpu 미지정")
@@ -291,9 +421,11 @@ async def _benchmark(args: argparse.Namespace) -> None:
     print(f"  concurrency={c:3d}  duration={args.duration}s ...", end="", flush=True)
     metrics = await _run_concurrency_level(
       args.endpoint, payloads, c, args.duration, level_state=level_state,
+      triton_bodies=triton_bodies,
     )
     resource_agg = _summarize_resources(
-      resource_samples, metrics["t_start"], metrics["t_end"]
+      resource_samples, metrics["t_start"], metrics["t_end"],
+      client_cpu=args.log_client_cpu,
     )
     row = {
       "framework": args.framework, "dataset": args.dataset, "concurrency": c,
@@ -303,7 +435,9 @@ async def _benchmark(args: argparse.Namespace) -> None:
     results.append(row)
     print(f"  rps={metrics.get('throughput_rps')}  "
           f"p50={metrics.get('p50_ms')}ms  p99={metrics.get('p99_ms')}ms  "
-          f"cpu={resource_agg['cpu_pct_mean']}%  gpu={resource_agg['gpu_util_pct_mean']}%")
+          f"cpu={resource_agg['cpu_pct_mean']}%  gpu={resource_agg['gpu_util_pct_mean']}%"
+          + (f"  client_proc_cpu={resource_agg['client_proc_cpu_pct_mean']}%"
+             if args.log_client_cpu else ""))
 
   if sampler_task is not None:
     stop_event.set()
@@ -318,6 +452,9 @@ async def _benchmark(args: argparse.Namespace) -> None:
     "cpu_pct_mean", "cpu_pct_max", "mem_used_mb_mean",
     "gpu_util_pct_mean", "gpu_util_pct_max", "gpu_mem_used_mb_mean",
   ]
+  if args.log_client_cpu:
+    fieldnames += ["client_host_cpu_pct_mean", "client_proc_cpu_pct_mean",
+                   "client_proc_cpu_pct_max"]
   with open(out_csv, "w", newline="") as f:
     writer = csv.DictWriter(f, fieldnames=fieldnames)
     writer.writeheader()
@@ -332,11 +469,17 @@ async def _benchmark(args: argparse.Namespace) -> None:
       "timestamp_unix", "datetime_utc", "framework", "dataset", "concurrency",
       "cpu_pct", "mem_used_mb", "gpu_util_pct", "gpu_mem_used_mb",
     ]
+    if args.log_client_cpu:
+      res_fieldnames += ["client_host_cpu_pct", "client_proc_cpu_pct"]
     with open(res_csv, "w", newline="") as f:
       writer = csv.DictWriter(f, fieldnames=res_fieldnames)
       writer.writeheader()
       for s in resource_samples:
+        extra = ({"client_host_cpu_pct": s.get("client_host_cpu_pct"),
+                  "client_proc_cpu_pct": s.get("client_proc_cpu_pct")}
+                 if args.log_client_cpu else {})
         writer.writerow({
+          **extra,
           "timestamp_unix":  round(s["timestamp_unix"], 3),
           "datetime_utc":    datetime.fromtimestamp(
             s["timestamp_unix"], tz=timezone.utc
@@ -355,7 +498,8 @@ async def _benchmark(args: argparse.Namespace) -> None:
 def main() -> None:
   parser = argparse.ArgumentParser(description="DeepLog 서빙 프레임워크 부하 테스트")
   parser.add_argument("--framework",   required=True,
-                      choices=["fastapi", "bentoml", "triton"])
+                      choices=["fastapi", "bentoml", "triton", "triton-native"],
+                      help="triton-native: 래퍼 없이 Triton HTTP v2 직접 호출(보조 실험)")
   parser.add_argument("--endpoint",    required=True,
                       help="기본 URL (예: http://localhost:8000)")
   parser.add_argument("--dataset",     choices=["hdfs", "bgl"], required=True)
@@ -373,6 +517,10 @@ def main() -> None:
                       help="nvidia-smi로 GPU 사용률·메모리도 함께 기록")
   parser.add_argument("--sample-interval", type=float, default=1.0,
                       help="자원 사용률 샘플링 주기(초) (기본값: 1.0)")
+  parser.add_argument("--gpu-ssh-host", default=None,
+                      help="nvidia-smi를 이 호스트에서 ssh로 실행 (user@host, 클라이언트 분리 측정용)")
+  parser.add_argument("--log-client-cpu", action="store_true",
+                      help="부하 클라이언트의 host/process CPU 사용률도 기록 (client_* 컬럼 추가)")
   args = parser.parse_args()
 
   asyncio.run(_benchmark(args))
