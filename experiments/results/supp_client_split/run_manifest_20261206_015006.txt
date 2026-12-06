@@ -1,0 +1,29 @@
+dataset=hdfs duration=30s concurrency=[1 4 8 16 32 64] cycles=5
+started_at=2026-12-06T01:50:06Z
+frameworks=[fastapi bentoml triton triton-native] server_host=172.31.11.118 gpu_ssh_host=deeplog-server docker_host=ssh://deeplog-server client=ip-172-31-15-149
+cycle=1 dataset=hdfs order=triton bentoml fastapi triton-native
+cycle=1 framework=triton served_dataset=hdfs
+cycle=1 framework=bentoml served_dataset=hdfs
+cycle=1 framework=fastapi served_dataset=hdfs
+cycle=1 framework=triton-native served_dataset=hdfs
+cycle=2 dataset=hdfs order=fastapi triton bentoml triton-native
+cycle=2 framework=fastapi served_dataset=hdfs
+cycle=2 framework=triton served_dataset=hdfs
+cycle=2 framework=bentoml served_dataset=hdfs
+cycle=2 framework=triton-native served_dataset=hdfs
+cycle=3 dataset=hdfs order=triton-native triton bentoml fastapi
+cycle=3 framework=triton-native served_dataset=hdfs
+cycle=3 framework=triton served_dataset=hdfs
+cycle=3 framework=bentoml served_dataset=hdfs
+cycle=3 framework=fastapi served_dataset=hdfs
+cycle=4 dataset=hdfs order=triton-native fastapi bentoml triton
+cycle=4 framework=triton-native served_dataset=hdfs
+cycle=4 framework=fastapi served_dataset=hdfs
+cycle=4 framework=bentoml served_dataset=hdfs
+cycle=4 framework=triton served_dataset=hdfs
+cycle=5 dataset=hdfs order=triton fastapi bentoml triton-native
+cycle=5 framework=triton served_dataset=hdfs
+cycle=5 framework=fastapi served_dataset=hdfs
+cycle=5 framework=bentoml served_dataset=hdfs
+cycle=5 framework=triton-native served_dataset=hdfs
+finished_at=2026-12-06T02:54:22Z

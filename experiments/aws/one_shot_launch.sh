@@ -128,7 +128,7 @@ ssh_run "DEEPLOG_S3_BUCKET='$DEEPLOG_S3_BUCKET' GITHUB_REPO='$GITHUB_REPO' GIT_R
 # ── 5/5. 스팟 백업 워처 기동 ───────────────────────────────────────────────────
 step "5/5  스팟 백업 워처 기동"
 scp "${SSH_OPTS[@]}" "$SCRIPT_DIR/spot_backup_watcher.sh" "ubuntu@$PUBLIC_IP:/tmp/spot_backup_watcher.sh"
-ssh_run "cd ~/deeplog-serving-analysis && DEEPLOG_S3_BUCKET='$DEEPLOG_S3_BUCKET' nohup bash /tmp/spot_backup_watcher.sh > /tmp/spot_watcher.log 2>&1 & disown"
+ssh_run "cd ~/deeplog-serving-analysis && DEEPLOG_S3_BUCKET='$DEEPLOG_S3_BUCKET' nohup bash /tmp/spot_backup_watcher.sh > /tmp/spot_watcher.log 2>&1 < /dev/null & disown"
 
 cat <<SUMMARY
 

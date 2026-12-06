@@ -46,6 +46,12 @@ concurrency sweep: 1 → 4 → 8 → 16 → 32 → 64
   --log-client-cpu
     부하 클라이언트 프로세스·호스트의 CPU 사용률을 함께 기록한다(클라이언트가
     병목이 아니었음을 보이기 위함). 지정 시 CSV에 client_* 컬럼이 추가된다.
+  --client-procs P   (2026-12-06 추가)
+    부하 클라이언트를 P개 프로세스로 나눈다. 각 concurrency c를 워커에 c/P씩
+    배분해 같은 시각에 시작하고, 지연시간 원본을 합쳐 백분위수를 계산한다.
+    단일 프로세스 클라이언트가 코어 1개에서 포화돼 고 concurrency 구간이 클라이언트
+    한계를 재던 문제를 피하기 위함. --log-client-cpu와 함께 쓰면 client_proc_cpu는
+    메인+워커 합, client_worker_cpu_pct_max는 가장 바쁜 워커 1개의 CPU다.
 """
 
 import argparse
@@ -194,6 +200,16 @@ async def _sample_once(container: str | None, monitor_gpu: bool,
     # 직전 호출 이후 구간의 평균. host는 전체 코어 기준 %, process는 코어 1개=100%.
     sample["client_host_cpu_pct"] = psutil.cpu_percent(interval=None)
     sample["client_proc_cpu_pct"] = _PROC.cpu_percent(interval=None)
+    if _WORKER_PROCS:
+      # 다중 프로세스 클라이언트: 메인+워커 합(코어 수×100% 가능)과 가장 바쁜 워커 1개
+      worker_pcts = []
+      for w in _WORKER_PROCS:
+        try:
+          worker_pcts.append(w.cpu_percent(interval=None))
+        except psutil.Error:
+          pass
+      sample["client_proc_cpu_pct"] += sum(worker_pcts)
+      sample["client_worker_cpu_pct_max"] = max(worker_pcts, default=None)
 
   if container:
     out = await _run_cmd(
@@ -281,19 +297,22 @@ def _summarize_resources(samples: list[dict], t_start: float, t_end: float,
     agg["client_host_cpu_pct_mean"] = _agg("client_host_cpu_pct", lambda v: sum(v) / len(v))
     agg["client_proc_cpu_pct_mean"] = _agg("client_proc_cpu_pct", lambda v: sum(v) / len(v))
     agg["client_proc_cpu_pct_max"]  = _agg("client_proc_cpu_pct", max)
+    if any("client_worker_cpu_pct_max" in s for s in window):
+      agg["client_worker_cpu_pct_max"] = _agg("client_worker_cpu_pct_max", max)
   return agg
 
 
-async def _run_concurrency_level(
+async def _collect_level(
   endpoint: str,
   payloads: list[dict],
   concurrency: int,
   duration_s: int,
-  level_state: dict | None = None,
   triton_bodies: list[tuple[bytes, int]] | None = None,
-) -> dict:
+  payload_offset: int = 0,
+) -> tuple[list[float], int, float, float]:
   """
-  고정 concurrency로 duration_s 초 동안 Closed-loop 부하를 가한다.
+  고정 concurrency로 duration_s 초 동안 Closed-loop 부하를 가하고 원시 결과
+  (지연시간 목록 ms, 오류 수, 시작·종료 wall-clock)를 돌려준다.
 
   asyncio.Semaphore로 동시 요청 수를 제한:
     Semaphore(N) → 최대 N개의 코루틴이 동시에 await 상태로 대기.
@@ -301,18 +320,18 @@ async def _run_concurrency_level(
 
   triton_bodies가 주어지면(triton-native) payloads 대신 미리 만든 Triton
   바이너리 요청을 /v2/models/deeplog/infer로 보낸다. 그 외 동작은 동일.
+  payload_offset은 다중 프로세스 클라이언트에서 워커마다 payload 순환 시작점을
+  달리하려는 것(기본 0 = 단일 프로세스 본 측정과 동일).
   """
   if triton_bodies is not None:
     payloads = triton_bodies  # 순환 인덱싱만 공유
     infer_url = f"{endpoint}/v2/models/{_TRITON_MODEL}/infer"
-  if level_state is not None:
-    level_state["concurrency"] = concurrency
   t_level_start = time.time()  # 자원 사용률 샘플과 대조할 wall-clock 시작 시각
 
   latencies: list[float] = []
   errors     = 0
   deadline   = time.monotonic() + duration_s
-  payload_it = 0
+  payload_it = payload_offset
   semaphore  = asyncio.Semaphore(concurrency)
 
   async def _one_request(client: httpx.AsyncClient, payload) -> None:
@@ -353,7 +372,11 @@ async def _run_concurrency_level(
           tasks, return_when=asyncio.FIRST_COMPLETED
         )
 
-  t_level_end = time.time()
+  return latencies, errors, t_level_start, time.time()
+
+
+def _summarize_level(latencies: list[float], errors: int, duration_s: int,
+                     t_level_start: float, t_level_end: float) -> dict:
   n = len(latencies)
   if n == 0:
     return {"n_requests": 0, "n_errors": errors,
@@ -375,6 +398,102 @@ async def _run_concurrency_level(
     "t_start":        t_level_start,
     "t_end":          t_level_end,
   }
+
+
+async def _run_concurrency_level(
+  endpoint: str,
+  payloads: list[dict],
+  concurrency: int,
+  duration_s: int,
+  level_state: dict | None = None,
+  triton_bodies: list[tuple[bytes, int]] | None = None,
+) -> dict:
+  """단일 프로세스(본 측정) 경로: 한 이벤트 루프에서 부하를 가하고 요약한다."""
+  if level_state is not None:
+    level_state["concurrency"] = concurrency
+  latencies, errors, t0, t1 = await _collect_level(
+    endpoint, payloads, concurrency, duration_s, triton_bodies=triton_bodies)
+  return _summarize_level(latencies, errors, duration_s, t0, t1)
+
+
+# ── 다중 프로세스 부하 클라이언트 (2026-12-06 추가, --client-procs > 1) ─────────
+# 단일 프로세스 asyncio 클라이언트는 코어 1개를 넘지 못해, 클라이언트 분리 측정에서
+# concurrency 16 이상부터 클라이언트 CPU가 100%에 붙고 처리량이 서버가 아니라
+# 클라이언트 한계를 재게 됐다(EXPERIMENT.md 보조 실험 기록). 총 concurrency c를
+# P개 워커 프로세스에 나눠(합 = c) 같은 wall-clock 시각에 동시에 시작시키고, 원시
+# 지연시간을 모아 한 번에 백분위수를 계산한다 — 측정 지표 정의는 단일 프로세스와 같다.
+
+_WORKER_PROCS: list[psutil.Process] = []  # 클라이언트 CPU 합산용
+
+
+def _worker_main(cmd_q, res_q, endpoint, payloads, triton_bodies) -> None:
+  """워커 프로세스: (concurrency, duration, start_at, offset) 명령마다 한 구간을 측정."""
+  # 메인 프로세스와 같은 워밍업. 새 프로세스는 첫 httpx 클라이언트 생성(모듈 로드·
+  # SSL 초기화)에 수 초가 걸려, 이걸 측정 구간 안에서 하면 deadline이 먼저 지나
+  # 요청을 하나도 못 보낸다(로컬 드라이런에서 실제 발생, 2026-12-06).
+  try:
+    asyncio.run(_collect_level(endpoint, payloads, 1, 2, triton_bodies=triton_bodies))
+    res_q.put("ready")
+  except Exception as e:
+    res_q.put(e)
+    return
+  while True:
+    cmd = cmd_q.get()
+    if cmd is None:
+      return
+    conc, duration_s, start_at, offset = cmd
+    delay = start_at - time.time()
+    if delay > 0:
+      time.sleep(delay)
+    try:
+      res_q.put(asyncio.run(_collect_level(
+        endpoint, payloads, conc, duration_s,
+        triton_bodies=triton_bodies, payload_offset=offset)))
+    except Exception as e:  # 워커 실패는 메인에서 측정 중단으로 처리
+      res_q.put(e)
+
+
+class _WorkerPool:
+  def __init__(self, n_procs: int, endpoint, payloads, triton_bodies):
+    import multiprocessing as mp
+    ctx = mp.get_context("spawn")  # 이벤트 루프·스레드를 가진 부모를 fork하지 않는다
+    self.res_q = ctx.Queue()
+    self.cmd_qs = [ctx.Queue() for _ in range(n_procs)]
+    self.procs = [ctx.Process(target=_worker_main, daemon=True,
+                              args=(q, self.res_q, endpoint, payloads, triton_bodies))
+                  for q in self.cmd_qs]
+    for p in self.procs:
+      p.start()
+    for _ in self.procs:  # 모든 워커 워밍업 완료까지 대기
+      r = self.res_q.get(timeout=180)
+      if isinstance(r, Exception):
+        raise RuntimeError(f"부하 워커 워밍업 실패: {r!r}")
+    self.n_payloads = len(triton_bodies if triton_bodies is not None else payloads)
+    _WORKER_PROCS[:] = [psutil.Process(p.pid) for p in self.procs]
+
+  def run_level(self, concurrency: int, duration_s: int) -> dict:
+    n = len(self.procs)
+    shares = [concurrency // n + (1 if i < concurrency % n else 0) for i in range(n)]
+    active = [(q, s, i) for i, (q, s) in enumerate(zip(self.cmd_qs, shares)) if s > 0]
+    start_at = time.time() + 1.0  # 모든 워커가 명령을 받을 시간
+    for q, s, i in active:
+      q.put((s, duration_s, start_at, i * self.n_payloads // n))
+    latencies: list[float] = []
+    errors, t0, t1 = 0, float("inf"), 0.0
+    for _ in active:
+      r = self.res_q.get(timeout=duration_s + 120)
+      if isinstance(r, Exception):
+        raise RuntimeError(f"부하 워커 실패: {r!r}")
+      lat, err, s0, s1 = r
+      latencies += lat; errors += err; t0 = min(t0, s0); t1 = max(t1, s1)
+    return _summarize_level(latencies, errors, duration_s, t0, t1)
+
+  def close(self) -> None:
+    for q in self.cmd_qs:
+      q.put(None)
+    for p in self.procs:
+      p.join(timeout=10)
+    _WORKER_PROCS.clear()
 
 
 async def _benchmark(args: argparse.Namespace) -> None:
@@ -416,13 +535,25 @@ async def _benchmark(args: argparse.Namespace) -> None:
   else:
     print("  [자원 모니터링 비활성] --container 또는 --monitor-gpu 미지정")
 
+  pool = None
+  if args.client_procs > 1:
+    pool = _WorkerPool(args.client_procs, args.endpoint, payloads, triton_bodies)
+    if args.log_client_cpu:
+      for w in _WORKER_PROCS:
+        w.cpu_percent(interval=None)  # 첫 호출 0 방지
+    print(f"  [다중 프로세스 클라이언트] 워커 {args.client_procs}개")
+
   results = []
   for c in args.concurrency:
     print(f"  concurrency={c:3d}  duration={args.duration}s ...", end="", flush=True)
-    metrics = await _run_concurrency_level(
-      args.endpoint, payloads, c, args.duration, level_state=level_state,
-      triton_bodies=triton_bodies,
-    )
+    if pool is None:
+      metrics = await _run_concurrency_level(
+        args.endpoint, payloads, c, args.duration, level_state=level_state,
+        triton_bodies=triton_bodies,
+      )
+    else:
+      level_state["concurrency"] = c
+      metrics = await asyncio.to_thread(pool.run_level, c, args.duration)
     resource_agg = _summarize_resources(
       resource_samples, metrics["t_start"], metrics["t_end"],
       client_cpu=args.log_client_cpu,
@@ -437,8 +568,12 @@ async def _benchmark(args: argparse.Namespace) -> None:
           f"p50={metrics.get('p50_ms')}ms  p99={metrics.get('p99_ms')}ms  "
           f"cpu={resource_agg['cpu_pct_mean']}%  gpu={resource_agg['gpu_util_pct_mean']}%"
           + (f"  client_proc_cpu={resource_agg['client_proc_cpu_pct_mean']}%"
-             if args.log_client_cpu else ""))
+             if args.log_client_cpu else "")
+          + (f"  worker_max={resource_agg.get('client_worker_cpu_pct_max')}%"
+             if args.log_client_cpu and pool is not None else ""))
 
+  if pool is not None:
+    pool.close()
   if sampler_task is not None:
     stop_event.set()
     await sampler_task
@@ -455,6 +590,8 @@ async def _benchmark(args: argparse.Namespace) -> None:
   if args.log_client_cpu:
     fieldnames += ["client_host_cpu_pct_mean", "client_proc_cpu_pct_mean",
                    "client_proc_cpu_pct_max"]
+    if args.client_procs > 1:
+      fieldnames += ["client_worker_cpu_pct_max"]
   with open(out_csv, "w", newline="") as f:
     writer = csv.DictWriter(f, fieldnames=fieldnames)
     writer.writeheader()
@@ -471,6 +608,8 @@ async def _benchmark(args: argparse.Namespace) -> None:
     ]
     if args.log_client_cpu:
       res_fieldnames += ["client_host_cpu_pct", "client_proc_cpu_pct"]
+      if args.client_procs > 1:
+        res_fieldnames += ["client_worker_cpu_pct_max"]
     with open(res_csv, "w", newline="") as f:
       writer = csv.DictWriter(f, fieldnames=res_fieldnames)
       writer.writeheader()
@@ -478,6 +617,8 @@ async def _benchmark(args: argparse.Namespace) -> None:
         extra = ({"client_host_cpu_pct": s.get("client_host_cpu_pct"),
                   "client_proc_cpu_pct": s.get("client_proc_cpu_pct")}
                  if args.log_client_cpu else {})
+        if args.log_client_cpu and args.client_procs > 1:
+          extra["client_worker_cpu_pct_max"] = s.get("client_worker_cpu_pct_max")
         writer.writerow({
           **extra,
           "timestamp_unix":  round(s["timestamp_unix"], 3),
@@ -521,7 +662,12 @@ def main() -> None:
                       help="nvidia-smi를 이 호스트에서 ssh로 실행 (user@host, 클라이언트 분리 측정용)")
   parser.add_argument("--log-client-cpu", action="store_true",
                       help="부하 클라이언트의 host/process CPU 사용률도 기록 (client_* 컬럼 추가)")
+  parser.add_argument("--client-procs", type=int, default=1,
+                      help="부하 클라이언트 프로세스 수 (기본 1 = 본 측정과 동일). "
+                           ">1이면 각 concurrency를 워커들에 나눠 동시에 건다")
   args = parser.parse_args()
+  if args.client_procs < 1:
+    parser.error("--client-procs는 1 이상이어야 합니다")
 
   asyncio.run(_benchmark(args))
 

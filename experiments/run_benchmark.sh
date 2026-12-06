@@ -47,6 +47,9 @@
 #                 제어·docker stats는 DOCKER_HOST=ssh://user@서버 로 원격 데몬을 쓴다.
 #   GPU_SSH_HOST  nvidia-smi를 실행할 ssh 대상(user@서버). 지정하면 클라이언트 CPU
 #                 사용률 기록(--log-client-cpu)도 함께 켠다.
+#   CLIENT_PROCS  부하 클라이언트 프로세스 수(기본 1). >1이면 benchmark.py
+#                 --client-procs로 넘긴다 — 단일 프로세스 클라이언트가 고 concurrency에서
+#                 코어 1개에 포화되는 문제를 피하는 보조 측정용(2026-12-06 추가).
 set -euo pipefail
 
 DATASET="${1:-all}"
@@ -60,6 +63,7 @@ COMPOSE_FILE="docker/docker-compose.yml"
 HEALTH_TIMEOUT_S="${HEALTH_TIMEOUT_S:-120}"
 SERVER_HOST="${SERVER_HOST:-localhost}"
 GPU_SSH_HOST="${GPU_SSH_HOST:-}"
+CLIENT_PROCS="${CLIENT_PROCS:-1}"
 
 read -r -a FRAMEWORKS <<< "${FRAMEWORKS:-fastapi bentoml triton}"
 
@@ -77,6 +81,9 @@ EXTRA_BENCH_ARGS=()
 if [[ -n "$GPU_SSH_HOST" ]]; then
   EXTRA_BENCH_ARGS+=(--gpu-ssh-host "$GPU_SSH_HOST" --log-client-cpu)
 fi
+if [[ "$CLIENT_PROCS" != 1 ]]; then
+  EXTRA_BENCH_ARGS+=(--client-procs "$CLIENT_PROCS")
+fi
 
 mkdir -p "$RESULTS_DIR"
 MANIFEST="$RESULTS_DIR/run_manifest_$(date +%Y%m%d_%H%M%S).txt"
@@ -84,8 +91,8 @@ MANIFEST="$RESULTS_DIR/run_manifest_$(date +%Y%m%d_%H%M%S).txt"
   echo "dataset=$DATASET duration=${DURATION}s concurrency=[$CONCURRENCY] cycles=$CYCLES"
   echo "started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   # 기본값과 다를 때만 기록 — 본 측정 manifest 형식은 그대로 유지
-  if [[ "${FRAMEWORKS[*]}" != "fastapi bentoml triton" || "$SERVER_HOST" != localhost || -n "$GPU_SSH_HOST" ]]; then
-    echo "frameworks=[${FRAMEWORKS[*]}] server_host=$SERVER_HOST gpu_ssh_host=${GPU_SSH_HOST:-none} docker_host=${DOCKER_HOST:-local} client=$(hostname)"
+  if [[ "${FRAMEWORKS[*]}" != "fastapi bentoml triton" || "$SERVER_HOST" != localhost || -n "$GPU_SSH_HOST" || "$CLIENT_PROCS" != 1 ]]; then
+    echo "frameworks=[${FRAMEWORKS[*]}] server_host=$SERVER_HOST gpu_ssh_host=${GPU_SSH_HOST:-none} docker_host=${DOCKER_HOST:-local} client=$(hostname) client_procs=$CLIENT_PROCS"
   fi
 } | tee "$MANIFEST"
 
