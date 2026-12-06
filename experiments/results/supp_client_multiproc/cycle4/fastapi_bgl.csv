@@ -1,0 +1,5 @@
+framework,dataset,concurrency,n_requests,n_errors,throughput_rps,p50_ms,p99_ms,mean_ms,min_ms,max_ms,cpu_pct_mean,cpu_pct_max,mem_used_mb_mean,gpu_util_pct_mean,gpu_util_pct_max,gpu_mem_used_mb_mean,client_host_cpu_pct_mean,client_proc_cpu_pct_mean,client_proc_cpu_pct_max,client_worker_cpu_pct_max
+fastapi,bgl,8,23815,0,793.83,9.93,13.546,10.005,4.396,19.711,175.12,177.09,368.41,17.57,18.0,305.0,6.29,98.62,110.8,15.3
+fastapi,bgl,16,24532,0,817.73,19.285,26.954,19.445,8.266,84.546,177.72,181.11,372.38,17.92,18.0,465.0,6.53,102.32,109.3,15.2
+fastapi,bgl,32,25935,0,864.5,35.942,81.162,36.851,20.612,103.711,180.85,185.65,379.89,18.86,20.0,781.0,6.38,100.66,111.5,15.7
+fastapi,bgl,64,25170,0,839.0,75.083,124.828,76.131,40.91,301.901,180.13,184.51,384.31,18.43,19.0,935.57,5.87,91.89,111.0,15.2

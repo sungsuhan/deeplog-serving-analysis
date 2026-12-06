@@ -1,0 +1,5 @@
+framework,dataset,concurrency,n_requests,n_errors,throughput_rps,p50_ms,p99_ms,mean_ms,min_ms,max_ms,cpu_pct_mean,cpu_pct_max,mem_used_mb_mean,gpu_util_pct_mean,gpu_util_pct_max,gpu_mem_used_mb_mean,client_host_cpu_pct_mean,client_proc_cpu_pct_mean,client_proc_cpu_pct_max,client_worker_cpu_pct_max
+triton,bgl,8,30247,0,1008.23,7.797,9.147,7.879,3.805,31.078,58.63,63.09,1016.21,9.0,10.0,257.0,6.42,99.94,111.5,17.1
+triton,bgl,16,31929,0,1064.3,14.745,17.578,14.961,6.98,47.561,49.2,50.77,1017.0,5.85,7.0,257.0,7.01,107.32,113.4,15.7
+triton,bgl,32,31741,0,1058.03,29.968,51.97,30.153,11.264,164.905,47.63,48.97,1017.21,5.07,6.0,275.57,6.65,103.49,108.8,14.8
+triton,bgl,64,31116,0,1037.2,60.612,87.047,61.593,15.678,636.207,42.2,43.74,1019.0,3.43,4.0,277.0,6.63,102.59,109.2,15.7

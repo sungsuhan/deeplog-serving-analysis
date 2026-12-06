@@ -1,0 +1,5 @@
+framework,dataset,concurrency,n_requests,n_errors,throughput_rps,p50_ms,p99_ms,mean_ms,min_ms,max_ms,cpu_pct_mean,cpu_pct_max,mem_used_mb_mean,gpu_util_pct_mean,gpu_util_pct_max,gpu_mem_used_mb_mean,client_host_cpu_pct_mean,client_proc_cpu_pct_mean,client_proc_cpu_pct_max,client_worker_cpu_pct_max
+triton-native,hdfs,8,70672,0,2355.73,3.21,4.43,3.346,2.028,9.781,132.41,133.92,540.57,17.07,18.0,237.0,13.93,217.69,229.5,31.5
+triton-native,hdfs,16,123394,0,4113.13,3.633,4.96,3.673,2.257,15.955,147.23,149.65,540.73,14.86,16.0,237.0,24.46,386.32,412.0,60.0
+triton-native,hdfs,32,198833,0,6627.77,4.368,6.094,4.412,2.734,14.069,168.85,171.01,541.1,11.38,12.0,237.0,38.65,609.25,625.0,80.4
+triton-native,hdfs,64,223682,0,7456.07,7.189,14.208,7.616,4.246,27.85,182.75,185.14,541.78,10.86,11.0,252.71,48.51,768.38,801.9,100.7

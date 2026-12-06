@@ -1,0 +1,29 @@
+dataset=bgl duration=30s concurrency=[8 16 32 64] cycles=5
+started_at=2026-12-06T05:26:31Z
+frameworks=[fastapi bentoml triton triton-native] server_host=172.31.11.252 gpu_ssh_host=deeplog-server docker_host=ssh://deeplog-server client=ip-172-31-3-218 client_procs=8
+cycle=1 dataset=bgl order=triton bentoml triton-native fastapi
+cycle=1 framework=triton served_dataset=bgl
+cycle=1 framework=bentoml served_dataset=bgl
+cycle=1 framework=triton-native served_dataset=bgl
+cycle=1 framework=fastapi served_dataset=bgl
+cycle=2 dataset=bgl order=triton-native bentoml triton fastapi
+cycle=2 framework=triton-native served_dataset=bgl
+cycle=2 framework=bentoml served_dataset=bgl
+cycle=2 framework=triton served_dataset=bgl
+cycle=2 framework=fastapi served_dataset=bgl
+cycle=3 dataset=bgl order=triton-native triton bentoml fastapi
+cycle=3 framework=triton-native served_dataset=bgl
+cycle=3 framework=triton served_dataset=bgl
+cycle=3 framework=bentoml served_dataset=bgl
+cycle=3 framework=fastapi served_dataset=bgl
+cycle=4 dataset=bgl order=triton bentoml fastapi triton-native
+cycle=4 framework=triton served_dataset=bgl
+cycle=4 framework=bentoml served_dataset=bgl
+cycle=4 framework=fastapi served_dataset=bgl
+cycle=4 framework=triton-native served_dataset=bgl
+cycle=5 dataset=bgl order=fastapi bentoml triton-native triton
+cycle=5 framework=fastapi served_dataset=bgl
+cycle=5 framework=bentoml served_dataset=bgl
+cycle=5 framework=triton-native served_dataset=bgl
+cycle=5 framework=triton served_dataset=bgl
+finished_at=2026-12-06T06:13:34Z

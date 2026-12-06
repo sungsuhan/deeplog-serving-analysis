@@ -1,0 +1,1263 @@
+dataset=bgl duration=30s concurrency=[8 16 32 64] cycles=5
+started_at=2026-12-06T05:26:31Z
+frameworks=[fastapi bentoml triton triton-native] server_host=172.31.11.252 gpu_ssh_host=deeplog-server docker_host=ssh://deeplog-server client=ip-172-31-3-218 client_procs=8
+
+▶ Dataset: bgl — Cycle 1/5 — order: triton bentoml triton-native fastapi
+
+═══════════════════════════════════════════════
+  cycle     : 1/5
+  framework : triton
+  dataset   : bgl
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T05:26:31Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (4s)
+  [up] triton-wrapper
+time="2026-12-06T05:26:36Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T05:26:37Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton 서빙 데이터셋 확인: bgl
+[Benchmark] framework=triton  endpoint=http://172.31.11.252:8002  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=1008.23  p50=7.797ms  p99=9.147ms  cpu=58.63%  gpu=9.0%  client_proc_cpu=99.94%  worker_max=17.1%
+  concurrency= 16  duration=30s ...  rps=1064.3  p50=14.745ms  p99=17.578ms  cpu=49.2%  gpu=5.85%  client_proc_cpu=107.32%  worker_max=15.7%
+  concurrency= 32  duration=30s ...  rps=1058.03  p50=29.968ms  p99=51.97ms  cpu=47.63%  gpu=5.07%  client_proc_cpu=103.49%  worker_max=14.8%
+  concurrency= 64  duration=30s ...  rps=1037.2  p50=60.612ms  p99=87.047ms  cpu=42.2%  gpu=3.43%  client_proc_cpu=102.59%  worker_max=15.7%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle1/triton_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle1/triton_bgl_resources.csv
+  [down] triton
+
+═══════════════════════════════════════════════
+  cycle     : 1/5
+  framework : bentoml
+  dataset   : bgl
+═══════════════════════════════════════════════
+time="2026-12-06T05:28:56Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-bentoml-1 Creating 
+ Container docker-bentoml-1 Created 
+ Container docker-bentoml-1 Starting 
+ Container docker-bentoml-1 Started 
+time="2026-12-06T05:28:57Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  bentoml healthy (4s)
+  bentoml 서빙 데이터셋 확인: bgl
+[Benchmark] framework=bentoml  endpoint=http://172.31.11.252:3000  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=455.27  p50=16.626ms  p99=27.649ms  cpu=106.47%  gpu=10.79%  client_proc_cpu=47.51%  worker_max=7.1%
+  concurrency= 16  duration=30s ...  rps=447.23  p50=33.963ms  p99=58.819ms  cpu=106.25%  gpu=10.29%  client_proc_cpu=45.9%  worker_max=6.7%
+  concurrency= 32  duration=30s ...  rps=444.17  p50=68.642ms  p99=235.707ms  cpu=105.93%  gpu=9.62%  client_proc_cpu=45.27%  worker_max=7.7%
+  concurrency= 64  duration=30s ...  rps=438.03  p50=139.045ms  p99=340.436ms  cpu=106.04%  gpu=9.5%  client_proc_cpu=45.28%  worker_max=6.7%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle1/bentoml_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle1/bentoml_bgl_resources.csv
+  [down] bentoml
+
+═══════════════════════════════════════════════
+  cycle     : 1/5
+  framework : triton-native
+  dataset   : bgl
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T05:31:18Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T05:31:21Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T05:31:21Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton-native 서빙 데이터셋 확인: bgl
+  [down] triton-wrapper (triton-native는 래퍼 없이 측정)
+[Benchmark] framework=triton-native  endpoint=http://172.31.11.252:8001  dataset=bgl  payloads=2000
+  [triton-native] 입력 shape=(1, 9, 991)  요청 본문 35868 bytes  (2000개 미리 생성)
+  [triton-native] 응답 형식 확인 (output__0 로짓)
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=2762.73  p50=2.844ms  p99=3.455ms  cpu=152.7%  gpu=23.21%  client_proc_cpu=275.0%  worker_max=40.9%
+  concurrency= 16  duration=30s ...  rps=3830.97  p50=4.011ms  p99=5.131ms  cpu=167.08%  gpu=15.92%  client_proc_cpu=384.53%  worker_max=56.4%
+  concurrency= 32  duration=30s ...  rps=4755.53  p50=6.44ms  p99=8.207ms  cpu=178.59%  gpu=9.79%  client_proc_cpu=467.01%  worker_max=68.6%
+  concurrency= 64  duration=30s ...  rps=4959.33  p50=12.642ms  p99=15.464ms  cpu=187.23%  gpu=7.57%  client_proc_cpu=498.42%  worker_max=70.4%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle1/triton-native_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle1/triton-native_bgl_resources.csv
+  [down] triton-native
+
+═══════════════════════════════════════════════
+  cycle     : 1/5
+  framework : fastapi
+  dataset   : bgl
+═══════════════════════════════════════════════
+time="2026-12-06T05:33:41Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-fastapi-1 Creating 
+ Container docker-fastapi-1 Created 
+ Container docker-fastapi-1 Starting 
+ Container docker-fastapi-1 Started 
+time="2026-12-06T05:33:41Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  fastapi healthy (4s)
+  fastapi 서빙 데이터셋 확인: bgl
+[Benchmark] framework=fastapi  endpoint=http://172.31.11.252:8000  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=796.57  p50=9.906ms  p99=13.597ms  cpu=175.12%  gpu=17.64%  client_proc_cpu=75.88%  worker_max=11.0%
+  concurrency= 16  duration=30s ...  rps=827.83  p50=19.126ms  p99=26.282ms  cpu=179.01%  gpu=18.07%  client_proc_cpu=81.69%  worker_max=11.9%
+  concurrency= 32  duration=30s ...  rps=860.3  p50=36.048ms  p99=82.389ms  cpu=180.58%  gpu=19.08%  client_proc_cpu=86.9%  worker_max=12.9%
+  concurrency= 64  duration=30s ...  rps=842.3  p50=74.821ms  p99=124.689ms  cpu=179.87%  gpu=18.0%  client_proc_cpu=87.32%  worker_max=12.9%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle1/fastapi_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle1/fastapi_bgl_resources.csv
+  [down] fastapi
+
+▶ Dataset: bgl — Cycle 2/5 — order: triton-native bentoml triton fastapi
+
+═══════════════════════════════════════════════
+  cycle     : 2/5
+  framework : triton-native
+  dataset   : bgl
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T05:36:00Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T05:36:03Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T05:36:03Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton-native 서빙 데이터셋 확인: bgl
+  [down] triton-wrapper (triton-native는 래퍼 없이 측정)
+[Benchmark] framework=triton-native  endpoint=http://172.31.11.252:8001  dataset=bgl  payloads=2000
+  [triton-native] 입력 shape=(1, 9, 991)  요청 본문 35868 bytes  (2000개 미리 생성)
+  [triton-native] 응답 형식 확인 (output__0 로짓)
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=2818.03  p50=2.772ms  p99=3.473ms  cpu=150.01%  gpu=24.36%  client_proc_cpu=277.11%  worker_max=41.4%
+  concurrency= 16  duration=30s ...  rps=3847.97  p50=3.989ms  p99=5.199ms  cpu=168.86%  gpu=15.54%  client_proc_cpu=390.05%  worker_max=56.9%
+  concurrency= 32  duration=30s ...  rps=4739.37  p50=6.449ms  p99=8.537ms  cpu=178.63%  gpu=9.71%  client_proc_cpu=464.39%  worker_max=67.1%
+  concurrency= 64  duration=30s ...  rps=4991.67  p50=12.356ms  p99=16.442ms  cpu=183.11%  gpu=7.43%  client_proc_cpu=502.9%  worker_max=69.7%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle2/triton-native_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle2/triton-native_bgl_resources.csv
+  [down] triton-native
+
+═══════════════════════════════════════════════
+  cycle     : 2/5
+  framework : bentoml
+  dataset   : bgl
+═══════════════════════════════════════════════
+time="2026-12-06T05:38:22Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-bentoml-1 Creating 
+ Container docker-bentoml-1 Created 
+ Container docker-bentoml-1 Starting 
+ Container docker-bentoml-1 Started 
+time="2026-12-06T05:38:22Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  bentoml healthy (4s)
+  bentoml 서빙 데이터셋 확인: bgl
+[Benchmark] framework=bentoml  endpoint=http://172.31.11.252:3000  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=458.1  p50=16.371ms  p99=26.653ms  cpu=106.36%  gpu=10.93%  client_proc_cpu=46.95%  worker_max=7.2%
+  concurrency= 16  duration=30s ...  rps=448.83  p50=33.704ms  p99=61.576ms  cpu=106.12%  gpu=9.07%  client_proc_cpu=46.04%  worker_max=6.7%
+  concurrency= 32  duration=30s ...  rps=444.2  p50=68.613ms  p99=220.559ms  cpu=105.91%  gpu=10.15%  client_proc_cpu=46.32%  worker_max=7.7%
+  concurrency= 64  duration=30s ...  rps=434.0  p50=138.909ms  p99=373.925ms  cpu=105.42%  gpu=10.14%  client_proc_cpu=44.77%  worker_max=6.7%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle2/bentoml_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle2/bentoml_bgl_resources.csv
+  [down] bentoml
+
+═══════════════════════════════════════════════
+  cycle     : 2/5
+  framework : triton
+  dataset   : bgl
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T05:40:43Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T05:40:46Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T05:40:46Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton 서빙 데이터셋 확인: bgl
+[Benchmark] framework=triton  endpoint=http://172.31.11.252:8002  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=1016.0  p50=7.71ms  p99=8.941ms  cpu=59.36%  gpu=9.29%  client_proc_cpu=97.36%  worker_max=14.8%
+  concurrency= 16  duration=30s ...  rps=1058.5  p50=14.83ms  p99=17.974ms  cpu=51.16%  gpu=6.36%  client_proc_cpu=103.64%  worker_max=14.8%
+  concurrency= 32  duration=30s ...  rps=1053.7  p50=30.049ms  p99=52.48ms  cpu=48.11%  gpu=5.15%  client_proc_cpu=105.15%  worker_max=15.2%
+  concurrency= 64  duration=30s ...  rps=1035.23  p50=60.825ms  p99=86.106ms  cpu=42.71%  gpu=3.36%  client_proc_cpu=104.71%  worker_max=16.2%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle2/triton_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle2/triton_bgl_resources.csv
+  [down] triton
+
+═══════════════════════════════════════════════
+  cycle     : 2/5
+  framework : fastapi
+  dataset   : bgl
+═══════════════════════════════════════════════
+time="2026-12-06T05:43:04Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-fastapi-1 Creating 
+ Container docker-fastapi-1 Created 
+ Container docker-fastapi-1 Starting 
+ Container docker-fastapi-1 Started 
+time="2026-12-06T05:43:05Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  fastapi healthy (4s)
+  fastapi 서빙 데이터셋 확인: bgl
+[Benchmark] framework=fastapi  endpoint=http://172.31.11.252:8000  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=794.6  p50=9.936ms  p99=13.609ms  cpu=175.75%  gpu=17.36%  client_proc_cpu=77.93%  worker_max=11.4%
+  concurrency= 16  duration=30s ...  rps=826.87  p50=19.127ms  p99=26.524ms  cpu=178.67%  gpu=18.15%  client_proc_cpu=80.23%  worker_max=11.9%
+  concurrency= 32  duration=30s ...  rps=869.03  p50=35.761ms  p99=82.029ms  cpu=181.14%  gpu=18.07%  client_proc_cpu=83.98%  worker_max=14.3%
+  concurrency= 64  duration=30s ...  rps=833.9  p50=75.482ms  p99=123.131ms  cpu=178.31%  gpu=17.79%  client_proc_cpu=83.14%  worker_max=12.4%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle2/fastapi_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle2/fastapi_bgl_resources.csv
+  [down] fastapi
+
+▶ Dataset: bgl — Cycle 3/5 — order: triton-native triton bentoml fastapi
+
+═══════════════════════════════════════════════
+  cycle     : 3/5
+  framework : triton-native
+  dataset   : bgl
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T05:45:24Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T05:45:26Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T05:45:27Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton-native 서빙 데이터셋 확인: bgl
+  [down] triton-wrapper (triton-native는 래퍼 없이 측정)
+[Benchmark] framework=triton-native  endpoint=http://172.31.11.252:8001  dataset=bgl  payloads=2000
+  [triton-native] 입력 shape=(1, 9, 991)  요청 본문 35868 bytes  (2000개 미리 생성)
+  [triton-native] 응답 형식 확인 (output__0 로짓)
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=2809.6  p50=2.803ms  p99=3.424ms  cpu=150.2%  gpu=23.64%  client_proc_cpu=277.39%  worker_max=42.8%
+  concurrency= 16  duration=30s ...  rps=3870.53  p50=3.947ms  p99=5.168ms  cpu=166.84%  gpu=16.31%  client_proc_cpu=394.01%  worker_max=56.9%
+  concurrency= 32  duration=30s ...  rps=4703.07  p50=6.564ms  p99=8.19ms  cpu=180.93%  gpu=9.29%  client_proc_cpu=465.06%  worker_max=66.8%
+  concurrency= 64  duration=30s ...  rps=4954.0  p50=12.506ms  p99=15.958ms  cpu=185.55%  gpu=7.86%  client_proc_cpu=516.44%  worker_max=72.4%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle3/triton-native_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle3/triton-native_bgl_resources.csv
+  [down] triton-native
+
+═══════════════════════════════════════════════
+  cycle     : 3/5
+  framework : triton
+  dataset   : bgl
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T05:47:46Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T05:47:48Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T05:47:49Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton 서빙 데이터셋 확인: bgl
+[Benchmark] framework=triton  endpoint=http://172.31.11.252:8002  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=1013.47  p50=7.7ms  p99=9.031ms  cpu=57.0%  gpu=8.86%  client_proc_cpu=126.24%  worker_max=21.4%
+  concurrency= 16  duration=30s ...  rps=1047.9  p50=14.853ms  p99=18.744ms  cpu=50.35%  gpu=6.29%  client_proc_cpu=126.05%  worker_max=18.6%
+  concurrency= 32  duration=30s ...  rps=1048.6  p50=30.031ms  p99=53.118ms  cpu=48.19%  gpu=5.0%  client_proc_cpu=128.62%  worker_max=19.1%
+  concurrency= 64  duration=30s ...  rps=1028.9  p50=61.307ms  p99=87.202ms  cpu=41.79%  gpu=3.29%  client_proc_cpu=118.83%  worker_max=17.6%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle3/triton_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle3/triton_bgl_resources.csv
+  [down] triton
+
+═══════════════════════════════════════════════
+  cycle     : 3/5
+  framework : bentoml
+  dataset   : bgl
+═══════════════════════════════════════════════
+time="2026-12-06T05:50:07Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-bentoml-1 Creating 
+ Container docker-bentoml-1 Created 
+ Container docker-bentoml-1 Starting 
+ Container docker-bentoml-1 Started 
+time="2026-12-06T05:50:07Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  bentoml healthy (4s)
+  bentoml 서빙 데이터셋 확인: bgl
+[Benchmark] framework=bentoml  endpoint=http://172.31.11.252:3000  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=455.17  p50=16.58ms  p99=30.038ms  cpu=107.39%  gpu=10.79%  client_proc_cpu=63.78%  worker_max=10.5%
+  concurrency= 16  duration=30s ...  rps=447.1  p50=33.859ms  p99=64.077ms  cpu=107.2%  gpu=9.64%  client_proc_cpu=59.34%  worker_max=9.1%
+  concurrency= 32  duration=30s ...  rps=446.27  p50=68.477ms  p99=210.707ms  cpu=106.15%  gpu=9.23%  client_proc_cpu=48.68%  worker_max=9.1%
+  concurrency= 64  duration=30s ...  rps=433.23  p50=139.529ms  p99=353.211ms  cpu=105.96%  gpu=10.07%  client_proc_cpu=45.34%  worker_max=6.7%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle3/bentoml_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle3/bentoml_bgl_resources.csv
+  [down] bentoml
+
+═══════════════════════════════════════════════
+  cycle     : 3/5
+  framework : fastapi
+  dataset   : bgl
+═══════════════════════════════════════════════
+time="2026-12-06T05:52:29Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-fastapi-1 Creating 
+ Container docker-fastapi-1 Created 
+ Container docker-fastapi-1 Starting 
+ Container docker-fastapi-1 Started 
+time="2026-12-06T05:52:29Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  fastapi healthy (4s)
+  fastapi 서빙 데이터셋 확인: bgl
+[Benchmark] framework=fastapi  endpoint=http://172.31.11.252:8000  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=789.77  p50=9.98ms  p99=13.648ms  cpu=175.42%  gpu=17.14%  client_proc_cpu=81.56%  worker_max=12.4%
+  concurrency= 16  duration=30s ...  rps=822.83  p50=19.186ms  p99=26.347ms  cpu=179.47%  gpu=18.0%  client_proc_cpu=108.19%  worker_max=16.2%
+  concurrency= 32  duration=30s ...  rps=861.2  p50=35.961ms  p99=82.356ms  cpu=181.55%  gpu=18.77%  client_proc_cpu=109.15%  worker_max=17.2%
+  concurrency= 64  duration=30s ...  rps=838.2  p50=75.156ms  p99=127.02ms  cpu=179.87%  gpu=18.07%  client_proc_cpu=105.52%  worker_max=15.7%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle3/fastapi_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle3/fastapi_bgl_resources.csv
+  [down] fastapi
+
+▶ Dataset: bgl — Cycle 4/5 — order: triton bentoml fastapi triton-native
+
+═══════════════════════════════════════════════
+  cycle     : 4/5
+  framework : triton
+  dataset   : bgl
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T05:54:48Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T05:54:50Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T05:54:51Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton 서빙 데이터셋 확인: bgl
+[Benchmark] framework=triton  endpoint=http://172.31.11.252:8002  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=995.43  p50=7.819ms  p99=9.747ms  cpu=59.01%  gpu=8.79%  client_proc_cpu=111.54%  worker_max=17.1%
+  concurrency= 16  duration=30s ...  rps=1023.1  p50=15.243ms  p99=19.154ms  cpu=49.09%  gpu=6.21%  client_proc_cpu=122.99%  worker_max=18.6%
+  concurrency= 32  duration=30s ...  rps=1039.0  p50=30.539ms  p99=52.932ms  cpu=47.4%  gpu=4.85%  client_proc_cpu=106.67%  worker_max=16.3%
+  concurrency= 64  duration=30s ...  rps=1021.63  p50=61.92ms  p99=88.446ms  cpu=41.76%  gpu=3.43%  client_proc_cpu=105.25%  worker_max=15.2%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle4/triton_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle4/triton_bgl_resources.csv
+  [down] triton
+
+═══════════════════════════════════════════════
+  cycle     : 4/5
+  framework : bentoml
+  dataset   : bgl
+═══════════════════════════════════════════════
+time="2026-12-06T05:57:09Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-bentoml-1 Creating 
+ Container docker-bentoml-1 Created 
+ Container docker-bentoml-1 Starting 
+ Container docker-bentoml-1 Started 
+time="2026-12-06T05:57:09Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  bentoml healthy (4s)
+  bentoml 서빙 데이터셋 확인: bgl
+[Benchmark] framework=bentoml  endpoint=http://172.31.11.252:3000  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=457.57  p50=16.329ms  p99=26.404ms  cpu=106.86%  gpu=10.79%  client_proc_cpu=67.3%  worker_max=10.5%
+  concurrency= 16  duration=30s ...  rps=453.27  p50=33.484ms  p99=59.916ms  cpu=107.09%  gpu=8.93%  client_proc_cpu=62.24%  worker_max=9.1%
+  concurrency= 32  duration=30s ...  rps=442.27  p50=68.578ms  p99=253.421ms  cpu=106.86%  gpu=9.31%  client_proc_cpu=57.35%  worker_max=8.6%
+  concurrency= 64  duration=30s ...  rps=435.9  p50=138.951ms  p99=348.861ms  cpu=106.96%  gpu=7.5%  client_proc_cpu=52.95%  worker_max=7.6%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle4/bentoml_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle4/bentoml_bgl_resources.csv
+  [down] bentoml
+
+═══════════════════════════════════════════════
+  cycle     : 4/5
+  framework : fastapi
+  dataset   : bgl
+═══════════════════════════════════════════════
+time="2026-12-06T05:59:29Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-fastapi-1 Creating 
+ Container docker-fastapi-1 Created 
+ Container docker-fastapi-1 Starting 
+ Container docker-fastapi-1 Started 
+time="2026-12-06T05:59:30Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  fastapi healthy (4s)
+  fastapi 서빙 데이터셋 확인: bgl
+[Benchmark] framework=fastapi  endpoint=http://172.31.11.252:8000  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=793.83  p50=9.93ms  p99=13.546ms  cpu=175.12%  gpu=17.57%  client_proc_cpu=98.62%  worker_max=15.3%
+  concurrency= 16  duration=30s ...  rps=817.73  p50=19.285ms  p99=26.954ms  cpu=177.72%  gpu=17.92%  client_proc_cpu=102.32%  worker_max=15.2%
+  concurrency= 32  duration=30s ...  rps=864.5  p50=35.942ms  p99=81.162ms  cpu=180.85%  gpu=18.86%  client_proc_cpu=100.66%  worker_max=15.7%
+  concurrency= 64  duration=30s ...  rps=839.0  p50=75.083ms  p99=124.828ms  cpu=180.13%  gpu=18.43%  client_proc_cpu=91.89%  worker_max=15.2%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle4/fastapi_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle4/fastapi_bgl_resources.csv
+  [down] fastapi
+
+═══════════════════════════════════════════════
+  cycle     : 4/5
+  framework : triton-native
+  dataset   : bgl
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:01:49Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:01:51Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:01:52Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton-native 서빙 데이터셋 확인: bgl
+  [down] triton-wrapper (triton-native는 래퍼 없이 측정)
+[Benchmark] framework=triton-native  endpoint=http://172.31.11.252:8001  dataset=bgl  payloads=2000
+  [triton-native] 입력 shape=(1, 9, 991)  요청 본문 35868 bytes  (2000개 미리 생성)
+  [triton-native] 응답 형식 확인 (output__0 로짓)
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=2759.07  p50=2.824ms  p99=3.6ms  cpu=151.06%  gpu=23.29%  client_proc_cpu=281.41%  worker_max=42.4%
+  concurrency= 16  duration=30s ...  rps=3801.4  p50=4.016ms  p99=5.074ms  cpu=170.74%  gpu=15.85%  client_proc_cpu=401.16%  worker_max=57.7%
+  concurrency= 32  duration=30s ...  rps=4673.7  p50=6.616ms  p99=7.929ms  cpu=185.23%  gpu=9.21%  client_proc_cpu=474.6%  worker_max=69.4%
+  concurrency= 64  duration=30s ...  rps=4991.03  p50=12.478ms  p99=15.644ms  cpu=185.68%  gpu=7.64%  client_proc_cpu=505.09%  worker_max=69.2%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle4/triton-native_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle4/triton-native_bgl_resources.csv
+  [down] triton-native
+
+▶ Dataset: bgl — Cycle 5/5 — order: fastapi bentoml triton-native triton
+
+═══════════════════════════════════════════════
+  cycle     : 5/5
+  framework : fastapi
+  dataset   : bgl
+═══════════════════════════════════════════════
+time="2026-12-06T06:04:10Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-fastapi-1 Creating 
+ Container docker-fastapi-1 Created 
+ Container docker-fastapi-1 Starting 
+ Container docker-fastapi-1 Started 
+time="2026-12-06T06:04:10Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  fastapi healthy (4s)
+  fastapi 서빙 데이터셋 확인: bgl
+[Benchmark] framework=fastapi  endpoint=http://172.31.11.252:8000  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=794.07  p50=9.918ms  p99=13.563ms  cpu=175.23%  gpu=17.57%  client_proc_cpu=99.69%  worker_max=14.8%
+  concurrency= 16  duration=30s ...  rps=824.0  p50=19.138ms  p99=26.482ms  cpu=178.68%  gpu=18.08%  client_proc_cpu=101.59%  worker_max=15.2%
+  concurrency= 32  duration=30s ...  rps=853.8  p50=36.226ms  p99=82.728ms  cpu=180.92%  gpu=19.0%  client_proc_cpu=101.34%  worker_max=16.1%
+  concurrency= 64  duration=30s ...  rps=840.53  p50=75.026ms  p99=124.796ms  cpu=180.19%  gpu=18.64%  client_proc_cpu=104.72%  worker_max=16.1%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle5/fastapi_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle5/fastapi_bgl_resources.csv
+  [down] fastapi
+
+═══════════════════════════════════════════════
+  cycle     : 5/5
+  framework : bentoml
+  dataset   : bgl
+═══════════════════════════════════════════════
+time="2026-12-06T06:06:29Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-bentoml-1 Creating 
+ Container docker-bentoml-1 Created 
+ Container docker-bentoml-1 Starting 
+ Container docker-bentoml-1 Started 
+time="2026-12-06T06:06:30Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  bentoml healthy (4s)
+  bentoml 서빙 데이터셋 확인: bgl
+[Benchmark] framework=bentoml  endpoint=http://172.31.11.252:3000  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=454.3  p50=16.576ms  p99=26.724ms  cpu=106.96%  gpu=10.5%  client_proc_cpu=63.77%  worker_max=10.0%
+  concurrency= 16  duration=30s ...  rps=451.33  p50=33.726ms  p99=63.814ms  cpu=107.03%  gpu=10.36%  client_proc_cpu=63.21%  worker_max=9.5%
+  concurrency= 32  duration=30s ...  rps=441.2  p50=68.534ms  p99=257.207ms  cpu=107.62%  gpu=10.15%  client_proc_cpu=56.82%  worker_max=9.1%
+  concurrency= 64  duration=30s ...  rps=434.97  p50=139.339ms  p99=342.054ms  cpu=106.99%  gpu=10.14%  client_proc_cpu=62.16%  worker_max=9.1%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle5/bentoml_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle5/bentoml_bgl_resources.csv
+  [down] bentoml
+
+═══════════════════════════════════════════════
+  cycle     : 5/5
+  framework : triton-native
+  dataset   : bgl
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:08:50Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:08:52Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:08:53Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton-native 서빙 데이터셋 확인: bgl
+  [down] triton-wrapper (triton-native는 래퍼 없이 측정)
+[Benchmark] framework=triton-native  endpoint=http://172.31.11.252:8001  dataset=bgl  payloads=2000
+  [triton-native] 입력 shape=(1, 9, 991)  요청 본문 35868 bytes  (2000개 미리 생성)
+  [triton-native] 응답 형식 확인 (output__0 로짓)
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=2647.87  p50=2.957ms  p99=3.721ms  cpu=151.66%  gpu=23.86%  client_proc_cpu=312.03%  worker_max=48.9%
+  concurrency= 16  duration=30s ...  rps=3740.53  p50=4.029ms  p99=5.232ms  cpu=163.23%  gpu=17.23%  client_proc_cpu=436.58%  worker_max=62.8%
+  concurrency= 32  duration=30s ...  rps=4671.27  p50=6.41ms  p99=8.659ms  cpu=181.29%  gpu=9.71%  client_proc_cpu=515.35%  worker_max=71.4%
+  concurrency= 64  duration=30s ...  rps=4944.5  p50=12.357ms  p99=16.397ms  cpu=185.96%  gpu=7.79%  client_proc_cpu=563.74%  worker_max=76.4%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle5/triton-native_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle5/triton-native_bgl_resources.csv
+  [down] triton-native
+
+═══════════════════════════════════════════════
+  cycle     : 5/5
+  framework : triton
+  dataset   : bgl
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:11:13Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:11:16Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:11:16Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton 서빙 데이터셋 확인: bgl
+[Benchmark] framework=triton  endpoint=http://172.31.11.252:8002  dataset=bgl  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=1023.43  p50=7.611ms  p99=9.188ms  cpu=57.51%  gpu=8.64%  client_proc_cpu=137.77%  worker_max=23.3%
+  concurrency= 16  duration=30s ...  rps=1032.0  p50=15.128ms  p99=35.402ms  cpu=49.59%  gpu=6.0%  client_proc_cpu=130.86%  worker_max=19.0%
+  concurrency= 32  duration=30s ...  rps=1054.7  p50=29.819ms  p99=52.43ms  cpu=47.76%  gpu=4.93%  client_proc_cpu=130.65%  worker_max=20.0%
+  concurrency= 64  duration=30s ...  rps=1040.67  p50=60.537ms  p99=86.04ms  cpu=42.63%  gpu=3.14%  client_proc_cpu=130.21%  worker_max=19.6%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle5/triton_bgl.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle5/triton_bgl_resources.csv
+  [down] triton
+
+════════════════════════════════════
+  Benchmark complete — cycles 1..5
+  Results in : experiments/results/supp_client_multiproc/cycle{1..5}/
+  Manifest   : experiments/results/supp_client_multiproc/run_manifest_20261206_052631.txt
+════════════════════════════════════
+total 24K
+drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec  6 05:35 cycle1
+drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec  6 05:45 cycle2
+drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec  6 05:54 cycle3
+drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec  6 06:04 cycle4
+drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec  6 06:13 cycle5
+-rw-rw-r-- 1 ubuntu ubuntu 1.6K Dec  6 06:13 run_manifest_20261206_052631.txt
+dataset=hdfs duration=30s concurrency=[8 16 32 64] cycles=5
+started_at=2026-12-06T06:13:34Z
+frameworks=[fastapi bentoml triton triton-native] server_host=172.31.11.252 gpu_ssh_host=deeplog-server docker_host=ssh://deeplog-server client=ip-172-31-3-218 client_procs=8
+
+▶ Dataset: hdfs — Cycle 1/5 — order: bentoml triton triton-native fastapi
+
+═══════════════════════════════════════════════
+  cycle     : 1/5
+  framework : bentoml
+  dataset   : hdfs
+═══════════════════════════════════════════════
+time="2026-12-06T06:13:35Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-bentoml-1 Creating 
+ Container docker-bentoml-1 Created 
+ Container docker-bentoml-1 Starting 
+ Container docker-bentoml-1 Started 
+time="2026-12-06T06:13:35Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  bentoml healthy (4s)
+  bentoml 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=bentoml  endpoint=http://172.31.11.252:3000  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=461.37  p50=16.202ms  p99=26.531ms  cpu=106.87%  gpu=8.07%  client_proc_cpu=67.91%  worker_max=10.5%
+  concurrency= 16  duration=30s ...  rps=449.4  p50=33.717ms  p99=64.789ms  cpu=107.36%  gpu=8.07%  client_proc_cpu=57.62%  worker_max=8.6%
+  concurrency= 32  duration=30s ...  rps=447.8  p50=68.026ms  p99=234.798ms  cpu=106.53%  gpu=8.69%  client_proc_cpu=50.18%  worker_max=9.6%
+  concurrency= 64  duration=30s ...  rps=442.0  p50=136.959ms  p99=350.319ms  cpu=105.9%  gpu=7.14%  client_proc_cpu=45.88%  worker_max=6.7%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle1/bentoml_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle1/bentoml_hdfs_resources.csv
+  [down] bentoml
+
+═══════════════════════════════════════════════
+  cycle     : 1/5
+  framework : triton
+  dataset   : hdfs
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:15:54Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:15:56Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:15:57Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=triton  endpoint=http://172.31.11.252:8002  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=1075.9  p50=7.069ms  p99=9.394ms  cpu=80.76%  gpu=9.57%  client_proc_cpu=109.79%  worker_max=18.0%
+  concurrency= 16  duration=30s ...  rps=1159.1  p50=13.397ms  p99=17.138ms  cpu=47.29%  gpu=4.77%  client_proc_cpu=115.72%  worker_max=17.6%
+  concurrency= 32  duration=30s ...  rps=1168.7  p50=26.678ms  p99=48.738ms  cpu=43.85%  gpu=4.14%  client_proc_cpu=115.65%  worker_max=17.1%
+  concurrency= 64  duration=30s ...  rps=1166.4  p50=53.197ms  p99=78.14ms  cpu=35.0%  gpu=2.79%  client_proc_cpu=118.9%  worker_max=17.6%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle1/triton_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle1/triton_hdfs_resources.csv
+  [down] triton
+
+═══════════════════════════════════════════════
+  cycle     : 1/5
+  framework : triton-native
+  dataset   : hdfs
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:18:14Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:18:17Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:18:17Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton-native 서빙 데이터셋 확인: hdfs
+  [down] triton-wrapper (triton-native는 래퍼 없이 측정)
+[Benchmark] framework=triton-native  endpoint=http://172.31.11.252:8001  dataset=hdfs  payloads=2000
+  [triton-native] 입력 shape=(1, 9, 29)  요청 본문 1234 bytes  (2000개 미리 생성)
+  [triton-native] 응답 형식 확인 (output__0 로짓)
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=2414.73  p50=3.196ms  p99=4.374ms  cpu=134.69%  gpu=17.14%  client_proc_cpu=219.67%  worker_max=32.4%
+  concurrency= 16  duration=30s ...  rps=4137.77  p50=3.623ms  p99=4.899ms  cpu=149.6%  gpu=14.86%  client_proc_cpu=380.51%  worker_max=60.0%
+  concurrency= 32  duration=30s ...  rps=6639.53  p50=4.373ms  p99=6.055ms  cpu=171.56%  gpu=11.85%  client_proc_cpu=610.95%  worker_max=78.3%
+  concurrency= 64  duration=30s ...  rps=7483.37  p50=7.175ms  p99=14.042ms  cpu=183.17%  gpu=10.64%  client_proc_cpu=768.54%  worker_max=100.4%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle1/triton-native_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle1/triton-native_hdfs_resources.csv
+  [down] triton-native
+
+═══════════════════════════════════════════════
+  cycle     : 1/5
+  framework : fastapi
+  dataset   : hdfs
+═══════════════════════════════════════════════
+time="2026-12-06T06:20:35Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-fastapi-1 Creating 
+ Container docker-fastapi-1 Created 
+ Container docker-fastapi-1 Starting 
+ Container docker-fastapi-1 Started 
+time="2026-12-06T06:20:36Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  fastapi healthy (4s)
+  fastapi 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=fastapi  endpoint=http://172.31.11.252:8000  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=797.17  p50=9.883ms  p99=13.728ms  cpu=174.5%  gpu=14.14%  client_proc_cpu=75.46%  worker_max=11.4%
+  concurrency= 16  duration=30s ...  rps=831.1  p50=19.049ms  p99=26.265ms  cpu=178.4%  gpu=15.0%  client_proc_cpu=83.91%  worker_max=11.9%
+  concurrency= 32  duration=30s ...  rps=869.47  p50=35.697ms  p99=82.65ms  cpu=181.8%  gpu=15.57%  client_proc_cpu=84.39%  worker_max=13.3%
+  concurrency= 64  duration=30s ...  rps=843.3  p50=74.705ms  p99=125.598ms  cpu=179.39%  gpu=14.71%  client_proc_cpu=85.54%  worker_max=12.9%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle1/fastapi_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle1/fastapi_hdfs_resources.csv
+  [down] fastapi
+
+▶ Dataset: hdfs — Cycle 2/5 — order: triton-native bentoml fastapi triton
+
+═══════════════════════════════════════════════
+  cycle     : 2/5
+  framework : triton-native
+  dataset   : hdfs
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:22:54Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:22:56Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:22:56Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton-native 서빙 데이터셋 확인: hdfs
+  [down] triton-wrapper (triton-native는 래퍼 없이 측정)
+[Benchmark] framework=triton-native  endpoint=http://172.31.11.252:8001  dataset=hdfs  payloads=2000
+  [triton-native] 입력 shape=(1, 9, 29)  요청 본문 1234 bytes  (2000개 미리 생성)
+  [triton-native] 응답 형식 확인 (output__0 로짓)
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=2291.17  p50=3.256ms  p99=4.492ms  cpu=129.7%  gpu=17.07%  client_proc_cpu=215.59%  worker_max=32.0%
+  concurrency= 16  duration=30s ...  rps=4115.07  p50=3.641ms  p99=4.96ms  cpu=147.04%  gpu=14.79%  client_proc_cpu=381.79%  worker_max=59.0%
+  concurrency= 32  duration=30s ...  rps=6679.87  p50=4.354ms  p99=5.985ms  cpu=171.51%  gpu=11.85%  client_proc_cpu=612.58%  worker_max=79.1%
+  concurrency= 64  duration=30s ...  rps=7414.97  p50=7.226ms  p99=14.248ms  cpu=182.12%  gpu=10.71%  client_proc_cpu=768.34%  worker_max=100.6%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle2/triton-native_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle2/triton-native_hdfs_resources.csv
+  [down] triton-native
+
+═══════════════════════════════════════════════
+  cycle     : 2/5
+  framework : bentoml
+  dataset   : hdfs
+═══════════════════════════════════════════════
+time="2026-12-06T06:25:15Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-bentoml-1 Creating 
+ Container docker-bentoml-1 Created 
+ Container docker-bentoml-1 Starting 
+ Container docker-bentoml-1 Started 
+time="2026-12-06T06:25:15Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  bentoml healthy (4s)
+  bentoml 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=bentoml  endpoint=http://172.31.11.252:3000  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=454.1  p50=16.427ms  p99=28.267ms  cpu=106.38%  gpu=8.64%  client_proc_cpu=47.58%  worker_max=7.2%
+  concurrency= 16  duration=30s ...  rps=457.3  p50=33.148ms  p99=56.865ms  cpu=105.89%  gpu=8.43%  client_proc_cpu=46.4%  worker_max=7.2%
+  concurrency= 32  duration=30s ...  rps=450.17  p50=67.772ms  p99=209.529ms  cpu=106.07%  gpu=7.69%  client_proc_cpu=46.65%  worker_max=8.1%
+  concurrency= 64  duration=30s ...  rps=437.17  p50=138.409ms  p99=347.492ms  cpu=106.2%  gpu=7.5%  client_proc_cpu=45.51%  worker_max=7.2%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle2/bentoml_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle2/bentoml_hdfs_resources.csv
+  [down] bentoml
+
+═══════════════════════════════════════════════
+  cycle     : 2/5
+  framework : fastapi
+  dataset   : hdfs
+═══════════════════════════════════════════════
+time="2026-12-06T06:27:34Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-fastapi-1 Creating 
+ Container docker-fastapi-1 Created 
+ Container docker-fastapi-1 Starting 
+ Container docker-fastapi-1 Started 
+time="2026-12-06T06:27:34Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  fastapi healthy (4s)
+  fastapi 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=fastapi  endpoint=http://172.31.11.252:8000  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=796.4  p50=9.917ms  p99=13.636ms  cpu=175.52%  gpu=14.07%  client_proc_cpu=79.24%  worker_max=11.9%
+  concurrency= 16  duration=30s ...  rps=828.63  p50=19.069ms  p99=26.275ms  cpu=178.09%  gpu=14.85%  client_proc_cpu=84.33%  worker_max=11.9%
+  concurrency= 32  duration=30s ...  rps=863.43  p50=35.857ms  p99=83.402ms  cpu=181.66%  gpu=15.36%  client_proc_cpu=101.46%  worker_max=16.2%
+  concurrency= 64  duration=30s ...  rps=841.53  p50=74.94ms  p99=126.169ms  cpu=178.84%  gpu=15.21%  client_proc_cpu=103.2%  worker_max=15.7%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle2/fastapi_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle2/fastapi_hdfs_resources.csv
+  [down] fastapi
+
+═══════════════════════════════════════════════
+  cycle     : 2/5
+  framework : triton
+  dataset   : hdfs
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:29:52Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:29:55Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:29:55Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=triton  endpoint=http://172.31.11.252:8002  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=1064.7  p50=7.174ms  p99=9.491ms  cpu=80.19%  gpu=9.43%  client_proc_cpu=104.87%  worker_max=17.6%
+  concurrency= 16  duration=30s ...  rps=1130.33  p50=13.649ms  p99=19.897ms  cpu=49.92%  gpu=5.0%  client_proc_cpu=123.38%  worker_max=20.5%
+  concurrency= 32  duration=30s ...  rps=1150.87  p50=27.021ms  p99=49.207ms  cpu=42.88%  gpu=4.14%  client_proc_cpu=128.63%  worker_max=19.5%
+  concurrency= 64  duration=30s ...  rps=1153.5  p50=53.895ms  p99=79.222ms  cpu=34.47%  gpu=2.86%  client_proc_cpu=125.65%  worker_max=20.1%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle2/triton_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle2/triton_hdfs_resources.csv
+  [down] triton
+
+▶ Dataset: hdfs — Cycle 3/5 — order: triton-native fastapi bentoml triton
+
+═══════════════════════════════════════════════
+  cycle     : 3/5
+  framework : triton-native
+  dataset   : hdfs
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:32:13Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:32:15Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:32:16Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton-native 서빙 데이터셋 확인: hdfs
+  [down] triton-wrapper (triton-native는 래퍼 없이 측정)
+[Benchmark] framework=triton-native  endpoint=http://172.31.11.252:8001  dataset=hdfs  payloads=2000
+  [triton-native] 입력 shape=(1, 9, 29)  요청 본문 1234 bytes  (2000개 미리 생성)
+  [triton-native] 응답 형식 확인 (output__0 로짓)
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=2272.9  p50=3.25ms  p99=4.486ms  cpu=130.68%  gpu=17.21%  client_proc_cpu=229.76%  worker_max=35.8%
+  concurrency= 16  duration=30s ...  rps=4160.1  p50=3.583ms  p99=4.933ms  cpu=144.48%  gpu=15.07%  client_proc_cpu=389.11%  worker_max=58.9%
+  concurrency= 32  duration=30s ...  rps=6598.47  p50=4.364ms  p99=6.231ms  cpu=165.22%  gpu=11.77%  client_proc_cpu=609.69%  worker_max=79.3%
+  concurrency= 64  duration=30s ...  rps=7441.87  p50=7.204ms  p99=14.241ms  cpu=182.02%  gpu=10.79%  client_proc_cpu=768.51%  worker_max=100.4%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle3/triton-native_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle3/triton-native_hdfs_resources.csv
+  [down] triton-native
+
+═══════════════════════════════════════════════
+  cycle     : 3/5
+  framework : fastapi
+  dataset   : hdfs
+═══════════════════════════════════════════════
+time="2026-12-06T06:34:34Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-fastapi-1 Creating 
+ Container docker-fastapi-1 Created 
+ Container docker-fastapi-1 Starting 
+ Container docker-fastapi-1 Started 
+time="2026-12-06T06:34:34Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  fastapi healthy (4s)
+  fastapi 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=fastapi  endpoint=http://172.31.11.252:8000  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=793.23  p50=9.952ms  p99=13.654ms  cpu=174.7%  gpu=14.0%  client_proc_cpu=83.47%  worker_max=12.9%
+  concurrency= 16  duration=30s ...  rps=821.53  p50=19.256ms  p99=26.762ms  cpu=178.13%  gpu=15.0%  client_proc_cpu=85.59%  worker_max=12.9%
+  concurrency= 32  duration=30s ...  rps=866.03  p50=35.848ms  p99=81.952ms  cpu=181.27%  gpu=15.64%  client_proc_cpu=85.91%  worker_max=12.8%
+  concurrency= 64  duration=30s ...  rps=840.53  p50=74.933ms  p99=127.173ms  cpu=179.49%  gpu=15.21%  client_proc_cpu=86.27%  worker_max=13.3%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle3/fastapi_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle3/fastapi_hdfs_resources.csv
+  [down] fastapi
+
+═══════════════════════════════════════════════
+  cycle     : 3/5
+  framework : bentoml
+  dataset   : hdfs
+═══════════════════════════════════════════════
+time="2026-12-06T06:36:52Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-bentoml-1 Creating 
+ Container docker-bentoml-1 Created 
+ Container docker-bentoml-1 Starting 
+ Container docker-bentoml-1 Started 
+time="2026-12-06T06:36:53Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  bentoml healthy (4s)
+  bentoml 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=bentoml  endpoint=http://172.31.11.252:3000  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=459.43  p50=16.21ms  p99=29.51ms  cpu=106.58%  gpu=8.79%  client_proc_cpu=48.56%  worker_max=7.6%
+  concurrency= 16  duration=30s ...  rps=456.5  p50=33.4ms  p99=63.192ms  cpu=106.18%  gpu=8.14%  client_proc_cpu=47.03%  worker_max=6.7%
+  concurrency= 32  duration=30s ...  rps=448.13  p50=67.475ms  p99=230.26ms  cpu=106.1%  gpu=8.08%  client_proc_cpu=46.88%  worker_max=8.1%
+  concurrency= 64  duration=30s ...  rps=441.4  p50=137.237ms  p99=360.197ms  cpu=105.99%  gpu=8.07%  client_proc_cpu=45.14%  worker_max=7.2%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle3/bentoml_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle3/bentoml_hdfs_resources.csv
+  [down] bentoml
+
+═══════════════════════════════════════════════
+  cycle     : 3/5
+  framework : triton
+  dataset   : hdfs
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:39:12Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:39:14Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:39:14Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=triton  endpoint=http://172.31.11.252:8002  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=1055.97  p50=7.172ms  p99=9.429ms  cpu=83.15%  gpu=9.5%  client_proc_cpu=102.87%  worker_max=15.2%
+  concurrency= 16  duration=30s ...  rps=1175.73  p50=13.217ms  p99=16.858ms  cpu=47.46%  gpu=5.08%  client_proc_cpu=114.92%  worker_max=16.2%
+  concurrency= 32  duration=30s ...  rps=1160.17  p50=26.78ms  p99=48.639ms  cpu=43.65%  gpu=4.14%  client_proc_cpu=114.15%  worker_max=16.7%
+  concurrency= 64  duration=30s ...  rps=1168.03  p50=53.15ms  p99=77.787ms  cpu=34.08%  gpu=2.86%  client_proc_cpu=118.06%  worker_max=17.1%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle3/triton_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle3/triton_hdfs_resources.csv
+  [down] triton
+
+▶ Dataset: hdfs — Cycle 4/5 — order: triton bentoml triton-native fastapi
+
+═══════════════════════════════════════════════
+  cycle     : 4/5
+  framework : triton
+  dataset   : hdfs
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:41:32Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:41:34Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:41:35Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=triton  endpoint=http://172.31.11.252:8002  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=1055.83  p50=7.229ms  p99=9.45ms  cpu=80.16%  gpu=9.86%  client_proc_cpu=104.76%  worker_max=16.6%
+  concurrency= 16  duration=30s ...  rps=1157.73  p50=13.423ms  p99=17.298ms  cpu=47.08%  gpu=4.92%  client_proc_cpu=111.25%  worker_max=16.2%
+  concurrency= 32  duration=30s ...  rps=1160.17  p50=26.902ms  p99=49.275ms  cpu=44.01%  gpu=4.07%  client_proc_cpu=113.47%  worker_max=17.7%
+  concurrency= 64  duration=30s ...  rps=1155.1  p50=53.725ms  p99=79.626ms  cpu=34.52%  gpu=2.86%  client_proc_cpu=116.16%  worker_max=16.7%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle4/triton_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle4/triton_hdfs_resources.csv
+  [down] triton
+
+═══════════════════════════════════════════════
+  cycle     : 4/5
+  framework : bentoml
+  dataset   : hdfs
+═══════════════════════════════════════════════
+time="2026-12-06T06:43:52Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-bentoml-1 Creating 
+ Container docker-bentoml-1 Created 
+ Container docker-bentoml-1 Starting 
+ Container docker-bentoml-1 Started 
+time="2026-12-06T06:43:52Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  bentoml healthy (4s)
+  bentoml 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=bentoml  endpoint=http://172.31.11.252:3000  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=455.43  p50=16.559ms  p99=25.9ms  cpu=106.69%  gpu=7.79%  client_proc_cpu=47.36%  worker_max=7.2%
+  concurrency= 16  duration=30s ...  rps=456.83  p50=33.315ms  p99=61.002ms  cpu=106.27%  gpu=8.21%  client_proc_cpu=47.18%  worker_max=6.7%
+  concurrency= 32  duration=30s ...  rps=443.83  p50=67.626ms  p99=266.054ms  cpu=106.06%  gpu=7.77%  client_proc_cpu=46.02%  worker_max=7.7%
+  concurrency= 64  duration=30s ...  rps=438.67  p50=136.792ms  p99=371.464ms  cpu=105.71%  gpu=7.36%  client_proc_cpu=45.05%  worker_max=7.2%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle4/bentoml_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle4/bentoml_hdfs_resources.csv
+  [down] bentoml
+
+═══════════════════════════════════════════════
+  cycle     : 4/5
+  framework : triton-native
+  dataset   : hdfs
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:46:11Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:46:14Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:46:14Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton-native 서빙 데이터셋 확인: hdfs
+  [down] triton-wrapper (triton-native는 래퍼 없이 측정)
+[Benchmark] framework=triton-native  endpoint=http://172.31.11.252:8001  dataset=hdfs  payloads=2000
+  [triton-native] 입력 shape=(1, 9, 29)  요청 본문 1234 bytes  (2000개 미리 생성)
+  [triton-native] 응답 형식 확인 (output__0 로짓)
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=2413.43  p50=3.196ms  p99=4.415ms  cpu=134.13%  gpu=17.0%  client_proc_cpu=219.74%  worker_max=32.9%
+  concurrency= 16  duration=30s ...  rps=4108.33  p50=3.648ms  p99=4.996ms  cpu=142.74%  gpu=15.07%  client_proc_cpu=379.49%  worker_max=59.6%
+  concurrency= 32  duration=30s ...  rps=6672.63  p50=4.347ms  p99=6.029ms  cpu=170.47%  gpu=11.62%  client_proc_cpu=611.8%  worker_max=80.6%
+  concurrency= 64  duration=30s ...  rps=7500.83  p50=7.152ms  p99=14.052ms  cpu=181.77%  gpu=10.64%  client_proc_cpu=768.57%  worker_max=100.4%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle4/triton-native_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle4/triton-native_hdfs_resources.csv
+  [down] triton-native
+
+═══════════════════════════════════════════════
+  cycle     : 4/5
+  framework : fastapi
+  dataset   : hdfs
+═══════════════════════════════════════════════
+time="2026-12-06T06:48:32Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-fastapi-1 Creating 
+ Container docker-fastapi-1 Created 
+ Container docker-fastapi-1 Starting 
+ Container docker-fastapi-1 Started 
+time="2026-12-06T06:48:33Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  fastapi healthy (4s)
+  fastapi 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=fastapi  endpoint=http://172.31.11.252:8000  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=795.33  p50=9.926ms  p99=13.594ms  cpu=174.74%  gpu=14.07%  client_proc_cpu=77.06%  worker_max=11.4%
+  concurrency= 16  duration=30s ...  rps=826.2  p50=19.152ms  p99=26.424ms  cpu=177.78%  gpu=14.93%  client_proc_cpu=80.63%  worker_max=11.4%
+  concurrency= 32  duration=30s ...  rps=867.37  p50=35.81ms  p99=83.098ms  cpu=180.04%  gpu=14.08%  client_proc_cpu=86.31%  worker_max=12.4%
+  concurrency= 64  duration=30s ...  rps=839.5  p50=75.05ms  p99=127.883ms  cpu=178.89%  gpu=15.14%  client_proc_cpu=84.36%  worker_max=12.4%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle4/fastapi_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle4/fastapi_hdfs_resources.csv
+  [down] fastapi
+
+▶ Dataset: hdfs — Cycle 5/5 — order: fastapi bentoml triton triton-native
+
+═══════════════════════════════════════════════
+  cycle     : 5/5
+  framework : fastapi
+  dataset   : hdfs
+═══════════════════════════════════════════════
+time="2026-12-06T06:50:50Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-fastapi-1 Creating 
+ Container docker-fastapi-1 Created 
+ Container docker-fastapi-1 Starting 
+ Container docker-fastapi-1 Started 
+time="2026-12-06T06:50:51Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  fastapi healthy (4s)
+  fastapi 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=fastapi  endpoint=http://172.31.11.252:8000  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=791.23  p50=9.962ms  p99=13.719ms  cpu=174.54%  gpu=14.0%  client_proc_cpu=77.0%  worker_max=11.4%
+  concurrency= 16  duration=30s ...  rps=826.07  p50=19.179ms  p99=26.644ms  cpu=179.12%  gpu=14.93%  client_proc_cpu=81.94%  worker_max=11.9%
+  concurrency= 32  duration=30s ...  rps=865.37  p50=35.893ms  p99=82.095ms  cpu=181.65%  gpu=15.23%  client_proc_cpu=89.95%  worker_max=14.3%
+  concurrency= 64  duration=30s ...  rps=839.17  p50=75.145ms  p99=126.269ms  cpu=179.24%  gpu=14.71%  client_proc_cpu=85.15%  worker_max=12.4%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle5/fastapi_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle5/fastapi_hdfs_resources.csv
+  [down] fastapi
+
+═══════════════════════════════════════════════
+  cycle     : 5/5
+  framework : bentoml
+  dataset   : hdfs
+═══════════════════════════════════════════════
+time="2026-12-06T06:53:09Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-bentoml-1 Creating 
+ Container docker-bentoml-1 Created 
+ Container docker-bentoml-1 Starting 
+ Container docker-bentoml-1 Started 
+time="2026-12-06T06:53:09Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  bentoml healthy (4s)
+  bentoml 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=bentoml  endpoint=http://172.31.11.252:3000  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=458.37  p50=16.189ms  p99=26.53ms  cpu=106.33%  gpu=7.86%  client_proc_cpu=47.79%  worker_max=7.6%
+  concurrency= 16  duration=30s ...  rps=456.13  p50=33.304ms  p99=61.475ms  cpu=105.81%  gpu=8.07%  client_proc_cpu=46.21%  worker_max=6.7%
+  concurrency= 32  duration=30s ...  rps=445.5  p50=67.947ms  p99=230.383ms  cpu=106.07%  gpu=8.23%  client_proc_cpu=46.31%  worker_max=8.1%
+  concurrency= 64  duration=30s ...  rps=441.67  p50=137.223ms  p99=354.066ms  cpu=105.9%  gpu=7.71%  client_proc_cpu=44.75%  worker_max=6.7%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle5/bentoml_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle5/bentoml_hdfs_resources.csv
+  [down] bentoml
+
+═══════════════════════════════════════════════
+  cycle     : 5/5
+  framework : triton
+  dataset   : hdfs
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:55:28Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:55:30Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:55:30Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton 서빙 데이터셋 확인: hdfs
+[Benchmark] framework=triton  endpoint=http://172.31.11.252:8002  dataset=hdfs  payloads=2000
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=1029.53  p50=7.38ms  p99=9.826ms  cpu=85.2%  gpu=9.79%  client_proc_cpu=99.34%  worker_max=15.2%
+  concurrency= 16  duration=30s ...  rps=1157.9  p50=13.403ms  p99=17.075ms  cpu=46.99%  gpu=5.0%  client_proc_cpu=111.75%  worker_max=16.7%
+  concurrency= 32  duration=30s ...  rps=1158.3  p50=26.934ms  p99=48.821ms  cpu=44.12%  gpu=4.14%  client_proc_cpu=112.74%  worker_max=16.7%
+  concurrency= 64  duration=30s ...  rps=1163.87  p50=53.42ms  p99=78.929ms  cpu=34.5%  gpu=2.86%  client_proc_cpu=117.96%  worker_max=17.2%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle5/triton_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle5/triton_hdfs_resources.csv
+  [down] triton
+
+═══════════════════════════════════════════════
+  cycle     : 5/5
+  framework : triton-native
+  dataset   : hdfs
+═══════════════════════════════════════════════
+  [up] triton (모델 로드 대기)
+time="2026-12-06T06:57:48Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Creating 
+ Container docker-triton-1 Created 
+ Container docker-triton-1 Starting 
+ Container docker-triton-1 Started 
+  triton 서버 ready (2s)
+  [up] triton-wrapper
+time="2026-12-06T06:57:50Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container docker-triton-1 Running 
+ Container docker-triton-wrapper-1 Creating 
+ Container docker-triton-wrapper-1 Created 
+ Container docker-triton-wrapper-1 Starting 
+ Container docker-triton-wrapper-1 Started 
+time="2026-12-06T06:57:51Z" level=warning msg="/home/ubuntu/deeplog-serving-analysis/docker/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+  triton healthy (2s)
+  triton-native 서빙 데이터셋 확인: hdfs
+  [down] triton-wrapper (triton-native는 래퍼 없이 측정)
+[Benchmark] framework=triton-native  endpoint=http://172.31.11.252:8001  dataset=hdfs  payloads=2000
+  [triton-native] 입력 shape=(1, 9, 29)  요청 본문 1234 bytes  (2000개 미리 생성)
+  [triton-native] 응답 형식 확인 (output__0 로짓)
+  워밍업 (concurrency=1, 5s) ...
+  [다중 프로세스 클라이언트] 워커 8개
+  concurrency=  8  duration=30s ...  rps=2355.73  p50=3.21ms  p99=4.43ms  cpu=132.41%  gpu=17.07%  client_proc_cpu=217.69%  worker_max=31.5%
+  concurrency= 16  duration=30s ...  rps=4113.13  p50=3.633ms  p99=4.96ms  cpu=147.23%  gpu=14.86%  client_proc_cpu=386.32%  worker_max=60.0%
+  concurrency= 32  duration=30s ...  rps=6627.77  p50=4.368ms  p99=6.094ms  cpu=168.85%  gpu=11.38%  client_proc_cpu=609.25%  worker_max=80.4%
+  concurrency= 64  duration=30s ...  rps=7456.07  p50=7.189ms  p99=14.208ms  cpu=182.75%  gpu=10.86%  client_proc_cpu=768.38%  worker_max=100.7%
+
+[Benchmark] 결과 저장 → experiments/results/supp_client_multiproc/cycle5/triton-native_hdfs.csv
+[Benchmark] 자원 사용률 로그 → experiments/results/supp_client_multiproc/cycle5/triton-native_hdfs_resources.csv
+  [down] triton-native
+
+════════════════════════════════════
+  Benchmark complete — cycles 1..5
+  Results in : experiments/results/supp_client_multiproc/cycle{1..5}/
+  Manifest   : experiments/results/supp_client_multiproc/run_manifest_20261206_061334.txt
+════════════════════════════════════
+total 28K
+drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec  6 06:22 cycle1
+drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec  6 06:32 cycle2
+drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec  6 06:41 cycle3
+drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec  6 06:50 cycle4
+drwxrwxr-x 2 ubuntu ubuntu 4.0K Dec  6 07:00 cycle5
+-rw-rw-r-- 1 ubuntu ubuntu 1.6K Dec  6 06:13 run_manifest_20261206_052631.txt
+-rw-rw-r-- 1 ubuntu ubuntu 1.6K Dec  6 07:00 run_manifest_20261206_061334.txt

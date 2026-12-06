@@ -1,0 +1,5 @@
+framework,dataset,concurrency,n_requests,n_errors,throughput_rps,p50_ms,p99_ms,mean_ms,min_ms,max_ms,cpu_pct_mean,cpu_pct_max,mem_used_mb_mean,gpu_util_pct_mean,gpu_util_pct_max,gpu_mem_used_mb_mean,client_host_cpu_pct_mean,client_proc_cpu_pct_mean,client_proc_cpu_pct_max,client_worker_cpu_pct_max
+bentoml,hdfs,8,13751,0,458.37,16.189,26.53,17.391,7.615,241.383,106.33,107.2,708.51,7.86,9.0,173.0,3.08,47.79,55.5,7.6
+bentoml,hdfs,16,13684,0,456.13,33.304,61.475,35.002,12.686,260.082,105.81,107.07,711.65,8.07,9.0,173.0,2.99,46.21,49.6,6.7
+bentoml,hdfs,32,13365,0,445.5,67.947,230.383,71.732,11.549,318.98,106.07,107.06,712.02,8.23,9.0,173.0,3.01,46.31,58.4,8.1
+bentoml,hdfs,64,13250,0,441.67,137.223,354.066,144.894,43.78,383.887,105.9,107.25,712.22,7.71,9.0,173.0,2.96,44.75,50.6,6.7
