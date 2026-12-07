@@ -49,7 +49,7 @@
 | 13-2. Kafka 경로 동작 검증 (측정 아님) | ✅ 완료 (2026-11-30, BGL 2,000건 × 3프레임워크 오류 0·판정 전부 일치, 이미지 교체 등 3건 수정) | §4.2, §스코프 이력 2026-11-30 |
 | 14. 보조 측정 1 — 클라이언트 분리 + 래퍼 없는 Triton | ✅ 완료 (2026-12-06, BGL·HDFS × 4종 × 5사이클, 오류 0건. 단일 프로세스 클라이언트가 c≥16에서 포화 → c=1~8만 유효) | §8C, §스코프 이력 2026-12-05·12-06 |
 | 14-1. 보조 측정 2 — 다중 프로세스 부하 클라이언트 (c=8~64) | ✅ 완료 (2026-12-06, 8프로세스, 워커 CPU ≤81%(한 셀 예외), 오류 0건) | §8C |
-| 14-2. 보조 측정 통계 검정 (Mann-Whitney U) | ✅ 완료 (2026-12-06, 252건 중 247건 p<0.05, 처리량은 84건 중 83건) | §8C.3 |
+| 14-2. 보조 측정 통계 검정·그림 | ✅ 완료 (2026-12-07, Kruskal-Wallis→Bonferroni 보정 후 252건 중 247건 유의 — 보정으로 잃은 건 없음. 본 측정도 같이 보정: HDFS 23/27, BGL 21/27. 그림 figS1~3) | §8C.3, §8C.4 |
 | 14-3. 본 측정·보조 측정의 논문 배치 결정 | ⏳ 미결정 (지도교수 상의) | §8C 한계와 미결 사항 |
 | 병행 A. CI — 자동 검사 (GitHub Actions) | ✅ 완료 (2026-11-02, GitHub에서 static·smoke·images 통과, Triton 포함 세 프레임워크 응답 일치) | §스코프 이력 2026-11-02 |
 | 병행 B. CD — 서빙 이미지 레지스트리 푸시 | ✅ 완료 (2026-11-02, ghcr.io 공개 이미지 3종. 실험 절차에서 이 이미지를 쓸지는 미결정) | §스코프 이력 2026-11-02 |
@@ -1182,6 +1182,10 @@ JSON 스키마는 변경 없음.
   `--results-dir`와 `--frameworks`(2026-12-06 추가, 기본값은 본 측정 3종이라
   기존 출력은 그대로 — 재실행해 바이트 단위로 일치 확인)로 triton-native까지
   포함해 검정한다(§8C.3).
+  2026-12-07부터는 다중 비교 보정 컬럼도 함께 낸다 — (데이터셋, concurrency, 지표)
+  칸마다 Kruskal-Wallis → 쌍별 Bonferroni(정확 순열 p 기준)를 하고, 효과 크기
+  Vargha-Delaney Â12를 덧붙인다. 보정 후 본 측정은 **HDFS 23/27, BGL 21/27**이다
+  (방법·근거는 §8C.3). 기존 컬럼과 값은 그대로다.
 - **핫패스에 pandas 미사용** — `kafka/*.py`, `serving/*/app.py`, `service.py`,
   `experiments/benchmark.py` 확인됨(2026-07-30 재확인). pandas는
   `data/preprocess.py`·`experiments/plot_results.py`에서만 사용.
@@ -1287,7 +1291,9 @@ FastAPI·BentoML은 cycle1~5(n=5, 8/5 측정), **Triton은 cycle4~8(n=5, 전부
   지표(p50/p99/throughput)에서 유의했고, BentoML-Triton 쌍만 9건 중
   2건(c=16 p99, c=64 p50)이 유의하지 않았다 — 이 둘이 성능상 가장 근접한
   쌍이라는 관찰과 일치한다. 상세 p-value는
-  `experiments/results/stat_test_hdfs.csv` 참고.
+  `experiments/results/stat_test_hdfs.csv` 참고. **다중 비교 보정 후(2026-12-07,
+  §8C.3)에는 23/27** — BentoML-Triton c=16 p50·처리량 2건이 추가로 빠진다(p=0.032
+  → 보정 후 0.095).
 
 ### 8.3 사용 가능한 그림 목록
 
@@ -1348,6 +1354,7 @@ HDFS·BGL 두 칸으로 된 그림이라 HDFS 칸도 다시 그려졌지만 같�
   6건은 모두 FastAPI-Triton 쌍이다 — c=4 p99, c=16 p50·throughput, c=64
   p50·p99·throughput. HDFS에서는 FastAPI-Triton이 9건 전부 유의했고 BentoML-Triton이
   가장 근접한 쌍이었는데, BGL에서는 가장 근접한 쌍이 FastAPI-Triton으로 바뀌었다.
+  다중 비교 보정 후(2026-12-07, §8C.3)에도 21/27로 같다.
 - **유의하지만 차이가 작은 경우가 있다.** 예: c=4 p50 FastAPI 5.26 vs Triton
   5.51ms(중앙값, p=0.008). n=5에서는 다섯 사이클이 완전히 갈리기만 하면 최소
   p가 나오므로, 논문에는 p값과 함께 중앙값 차이(효과 크기)를 같이 적는다.
@@ -1434,43 +1441,84 @@ Triton 직접 1.86ms, HDFS 2.11 / 2.56 / 2.98 / 2.10ms. **래퍼 비용은 요�
   나머지 3종은 두 데이터셋이 거의 같다. 이번에는 두 데이터셋을 같은 인스턴스·같은 날
   측정했다.
 
-### 8C.3 통계 검정 (Mann-Whitney U, 양측, 사이클 n=5 vs 5)
+### 8C.3 통계 검정 (Mann-Whitney U + 다중 비교 보정, 사이클 n=5 vs 5)
 
-본 측정과 같은 `experiments/stat_test.py`로, 프레임워크 4종의 6개 쌍 × p50·p99·처리량을
-검정했다. 유효 구간만 넣었다 — 보조 1은 c=1·4·8, 보조 2는 c=8·16·32·64.
+본 측정과 같은 `experiments/stat_test.py`로 검정했다. 프레임워크 4종의 6개 쌍마다
+p50·p99·처리량을 비교했고, 유효 구간만 넣었다(보조 1은 c=1·4·8, 보조 2는 c=8·16·32·64).
 
 ```bash
 FW="fastapi bentoml triton triton-native"
-python experiments/stat_test.py --dataset <bgl|hdfs> --frameworks $FW   --results-dir experiments/results/supp_client_split --concurrency 1 4 8
-python experiments/stat_test.py --dataset <bgl|hdfs> --frameworks $FW   --results-dir experiments/results/supp_client_multiproc --concurrency 8 16 32 64
+python experiments/stat_test.py --dataset <bgl|hdfs> --frameworks $FW --results-dir experiments/results/supp_client_split --concurrency 1 4 8
+python experiments/stat_test.py --dataset <bgl|hdfs> --frameworks $FW --results-dir experiments/results/supp_client_multiproc --concurrency 8 16 32 64
 ```
 
-결과 CSV: 각 디렉토리의 `stat_test_bgl.csv`·`stat_test_hdfs.csv`.
+결과 CSV는 각 디렉토리의 `stat_test_bgl.csv`·`stat_test_hdfs.csv`다.
 
-| 측정 | BGL | HDFS |
+**보정 방법(2026-12-07 추가, 본 측정에도 같이 적용 — §5.1)**:
+- 패밀리는 (데이터셋, concurrency, 지표) 한 칸이다.
+- 패밀리마다 Kruskal-Wallis로 전체 차이를 먼저 본다.
+- 그다음 쌍별 Mann-Whitney U에 Bonferroni 보정을 한다. 기준은 쌍 수로 정해진다
+  (3종이면 ×3, 4종이면 ×6).
+- 두 단계를 모두 통과해야 `significant_corrected`다.
+- 효과 크기로 Vargha-Delaney Â12(`a12`)를 함께 낸다.
+- 보정에는 정확 순열 p-value(`p_exact`)를 쓴다. 사이클 요약값은 소수 셋째 자리로
+  반올림돼 있어 그룹 안에 같은 값이 생긴다. 이때 scipy 기본 계산은 정규 근사로 넘어가,
+  두 그룹이 완전히 분리돼도 정확값 0.0079 대신 0.0119를 낸다. 0.0119는 6쌍 기준
+  (0.0083)을 넘지 못해 보조 측정 20건이 잘못 탈락했다.
+- 기존 `p_value` 컬럼(scipy 기본값)과 그 밖의 기존 컬럼은 바꾸지 않았다. 재생성한
+  CSV에서 기존 컬럼이 이전과 같음을 확인했다.
+
+| 측정 | BGL 보정 전 → 후 | HDFS 보정 전 → 후 |
 |---|---|---|
-| 보조 1 (c=1·4·8) | 54건 중 54건 p<0.05 | 54건 중 50건 |
-| 보조 2 (c=8~64) | 72건 중 71건 | 72건 중 72건 |
+| 본 측정 (3종, c=4·16·64) | 21 → **21** / 27 | 25 → **23** / 27 |
+| 보조 1 (4종, c=1·4·8) | 54 → **54** / 54 | 50 → **50** / 54 |
+| 보조 2 (4종, c=8~64) | 71 → **71** / 72 | 72 → **72** / 72 |
 
-- **유의한 247건은 전부 두 그룹이 완전히 분리된 경우다**(U=0 또는 25, p=0.0079 —
-  n=5에서 도달 가능한 최소값). 즉 5사이클 모두에서 한쪽이 다른 쪽보다 좋았다.
-- **처리량 비교는 84건 중 83건이 유의하다.** 유일한 예외는 HDFS c=1 FastAPI vs
-  Triton 직접 호출이다. 따라서 §8C.2의 순위 Triton(래퍼) > FastAPI > BentoML(c=4~64)은
-  두 데이터셋의 모든 레벨에서 검정으로도 뒷받침된다.
-- **비유의 5건**:
+- **보조 측정은 보정 뒤에도 하나도 잃지 않는다.** 유의한 건은 모두 두 그룹이 완전히
+  분리된 경우다(U=0 또는 25, Â12=0 또는 1, 정확 p=0.0079). 즉 5사이클 모두에서
+  한쪽이 다른 쪽보다 좋았다.
+- **본 측정 HDFS에서 2건이 빠진다.** BentoML vs Triton c=16의 p50·처리량이다
+  (U=23, p=0.032 → 보정 후 0.095). 이 쌍은 보정 전에도 c=16 p99·c=64 p50이 유의하지
+  않았으므로, 보정 후 BentoML-Triton은 9건 중 5건만 유의하다. §8.2의 "가장 근접한
+  쌍"이라는 해석은 그대로다.
+- **처리량 비교는 보조 측정 84건 중 83건이 유의하다.** 유일한 예외는 HDFS c=1
+  FastAPI vs Triton 직접 호출이다. 따라서 §8C.2의 순위 Triton(래퍼) > FastAPI >
+  BentoML(c=4~64)은 보정 후에도 두 데이터셋의 모든 레벨에서 뒷받침된다.
+- **보조 측정의 비유의 5건** (보정 전부터 유의하지 않음):
   - HDFS c=1 FastAPI vs Triton 직접 — p50·p99·처리량 3건(p=0.69~1.0). 중앙값
     2.109 vs 2.099ms, 460.6 vs 460.4 rps로 사실상 같다. "래퍼를 빼면 Triton이 같거나
     더 빠르다"(§8C.2)의 "같다" 쪽이다.
   - BGL c=16 p99 FastAPI vs Triton(래퍼), 보조 2 (p=0.15). 중앙값은 26.5 vs 18.7ms로
     Triton이 낮지만, Triton 한 사이클이 35.4ms로 튀었다(나머지 4사이클 17.6~19.2ms).
-  - HDFS c=8 p99 FastAPI vs Triton(래퍼), 보조 1 (p=1.0). 중앙값 16.5 vs 16.5ms. Triton
-    사이클 간 편차가 10.7~18.3ms로 크다. 같은 셀의 보조 2(c=8)에서는 유의하다.
+  - HDFS c=8 p99 FastAPI vs Triton(래퍼), 보조 1 (p=1.0). 중앙값 16.5 vs 16.5ms이고
+    Triton 사이클 간 편차가 10.7~18.3ms로 크다. 같은 셀의 보조 2(c=8)에서는 유의하다.
 - 해석 주의:
-  - 보조 1의 triton-native c=4·8은 클라이언트가 포화된 셀(§8C.1 \*)이라 그 쌍의
-    검정은 하한값끼리의 비교다. c=8은 보조 2에서 포화 없이 다시 쟀고 결론이 같다.
-  - **다중 비교 보정은 하지 않았다** — 본 측정(§8·§8B)과 같은 방식이다. n=5에서는 최소
-    p가 0.0079라 72건에 Bonferroni·Holm을 적용하면 어떤 차이도 유의해질 수 없다.
-    그래서 셀별 p-value와 중앙값 차이(효과 크기)를 함께 보고한다.
+  - 보조 1의 triton-native c=4·8은 클라이언트가 포화된 셀(§8C.1 \*)이다. 그래서 이
+    쌍의 검정은 하한값끼리의 비교다. c=8은 보조 2에서 포화 없이 다시 쟀고 결론이 같다.
+  - 패밀리를 검정 전체(예: 72건)로 잡으면 n=5의 최소 p(0.0079)로는 어떤 차이도
+    통과할 수 없다. 그래서 위의 칸 단위 패밀리를 쓴다(Georges 외 OOPSLA'07의 "전체
+    검정 → 사후 쌍별 비교" 구조). 검정 단위가 요청이 아니라 사이클 요약값(n=5)이라는
+    점도 논문에 밝힌다.
+
+### 8C.4 그림 (`experiments/plot_supplementary.py`)
+
+본 측정 그림(fig1~6)은 그대로 두고, 보조 그림만 따로 만든다. 모든 점은 사이클
+중앙값이고 에러바는 사이클 최소~최대다. 보조 곡선은 c=1·4를 보조 1에서, c≥8을 보조
+2에서 가져온다(§8C.1 표와 같은 규칙).
+
+| 파일 | 내용 |
+|---|---|
+| `figS1_main_vs_supp.png` | 처리량·p99 vs concurrency, 본 측정(점선)과 보조 측정(실선)을 겹침. log 축. 클라이언트 포화 셀은 속 빈 큰 원 |
+| `figS2_c1_latency.png` | 단일 요청 p50 막대, 래퍼 비용(HDFS 0.88ms, BGL 0.82ms) 표시 |
+| `figS3_server_cpu.png` | 보조 측정의 서버 컨테이너 CPU vs concurrency |
+
+figS3에서 새로 보이는 점: Triton(래퍼)일 때 **Triton 서버** 컨테이너 CPU는 c=4에서
+최고(HDFS 112%, BGL 76%)를 찍고, c≥8에서는 오히려 35~81%로 내려간다. 그동안 처리량은
+약 1,050~1,160 rps에서 평탄하다. 같은 서버를 직접 호출하면 CPU가 180%대까지 오른다.
+이는 래퍼 경유 시 Triton 서버에 여유가 남는다는 뜻으로, §8C.2의 "상한은 래퍼가
+정한다"를 처리량 외의 근거로 한 번 더 뒷받침한다. 다만 래퍼 컨테이너 자체의 CPU는
+여전히 측정하지 않았으므로 간접 근거다. c≥8에서 CPU가 줄어드는 이유(동시 요청이 늘어
+dynamic batching으로 묶이는 비율이 높아졌을 가능성)는 확인하지 않았다.
 
 **한계와 미결 사항**:
 - 클라이언트 인스턴스 유형이 보조 1(c6i.xlarge)·2(c6i.4xlarge)에서 다르다. 서버는 같고

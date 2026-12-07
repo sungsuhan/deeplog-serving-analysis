@@ -13,6 +13,26 @@ CLAUDE.md "벤치마크 측정 규칙" — 결과 비교 시 통계 검정은 Ma
 (0.05)에 원천적으로 도달할 수 없는 경우가 생긴다. 이 스크립트는 그 한계를
 결과와 함께 출력한다.
 
+다중 비교 처리(2026-12-07 추가, 기존 컬럼은 그대로 두고 컬럼만 덧붙임):
+  패밀리 = (데이터셋, concurrency, 지표) 하나. 패밀리마다
+  1) Kruskal-Wallis로 프레임워크 전체에 차이가 있는지 먼저 보고(kw_p),
+  2) 쌍별 Mann-Whitney U의 정확 순열 p-value(p_exact)에 패밀리 내 쌍 수
+     (k개 프레임워크면 k(k-1)/2)로 Bonferroni 보정을 한다(p_bonferroni).
+  p_exact를 따로 두는 이유: scipy mannwhitneyu는 값에 동점이 있으면 정확 분포
+  대신 정규 근사로 넘어간다. 사이클 요약값은 소수 셋째 자리로 반올림돼 그룹 안
+  동점이 흔해서, 두 그룹이 완전히 분리돼도(U=0) 정확값 0.0079 대신 0.0119가
+  나오고 6쌍 Bonferroni 임계(0.0083)를 넘지 못하는 일이 생겼다(2026-12-07 확인).
+  p_exact는 가능한 그룹 배정 C(n_a+n_b, n_a)개를 전부 열거해 중간 순위 기반 U의
+  양측 확률을 직접 센다. 기존 p_value 컬럼(scipy 기본)은 그대로 둔다.
+  significant_corrected = kw_p < 0.05 이고 p_bonferroni < 0.05.
+  n=5 vs 5의 최소 p는 2/252 ≈ 0.0079라, 3쌍(임계 0.0167)·6쌍(임계 0.0083) 모두
+  완전 분리된 경우 통과할 수 있다. 패밀리를 전체 검정으로 넓히면(예: 27건)
+  n=5로는 어떤 차이도 통과할 수 없어 이 정의를 쓴다(Georges 외 OOPSLA'07의
+  전체 검정→사후 쌍별 비교 2단계 구조).
+  효과 크기 a12 = Vargha-Delaney Â12 = P(A > B) + 0.5·P(A = B) = U_A / (n_a·n_b).
+  지연시간이면 a12=0은 "모든 사이클에서 A가 B보다 빠름", 처리량이면 a12=1이
+  "모든 사이클에서 A가 B보다 높음"이다.
+
 Usage:
   python experiments/stat_test.py --dataset hdfs
   python experiments/stat_test.py --dataset hdfs --concurrency 4 16 64
@@ -66,15 +86,49 @@ def _min_reachable_p(n1: int, n2: int) -> float:
   return 2 / comb(n1 + n2, n1)
 
 
+def _exact_mwu_p(a, b) -> float:
+  """Mann-Whitney U 양측 정확 순열 p-value(동점은 중간 순위). n=5 vs 5면 252가지."""
+  pooled = list(a) + list(b)
+  ranks = stats.rankdata(pooled)
+  n_a, n_b = len(a), len(b)
+  offset = n_a * (n_a + 1) / 2
+  center = n_a * n_b / 2
+  u_obs = sum(ranks[:n_a]) - offset
+  dev_obs = abs(u_obs - center) - 1e-9
+  hits = total = 0
+  for idx in itertools.combinations(range(n_a + n_b), n_a):
+    total += 1
+    if abs(sum(ranks[i] for i in idx) - offset - center) >= dev_obs:
+      hits += 1
+  return hits / total
+
+
+def _kruskal(groups: list) -> tuple[float, float]:
+  """패밀리 전체 검정. 모든 값이 같으면 scipy가 예외를 내므로 차이 없음(p=1)으로 둔다."""
+  groups = [g for g in groups if len(g) >= 2]
+  if len(groups) < 2:
+    return float("nan"), float("nan")
+  try:
+    h, p = stats.kruskal(*groups)
+  except ValueError:
+    return 0.0, 1.0
+  return float(h), float(p)
+
+
 def run_tests(df: pd.DataFrame, dataset: str, concurrencies: list[int],
               frameworks: list[str] = FRAMEWORKS) -> pd.DataFrame:
   """(concurrency, metric, 프레임워크 쌍)마다 Mann-Whitney U를 돌려 표로 만든다."""
   rows = []
   sub = df[(df["dataset"] == dataset) & (df["concurrency"].isin(concurrencies))]
+  n_pairs = len(frameworks) * (len(frameworks) - 1) // 2
 
   for concurrency in concurrencies:
     level_df = sub[sub["concurrency"] == concurrency]
     for metric in METRICS:
+      kw_h, kw_p = _kruskal([
+        level_df.loc[level_df["framework"] == fw, metric].dropna().to_numpy()
+        for fw in frameworks
+      ])
       for fw_a, fw_b in itertools.combinations(frameworks, 2):
         a = level_df.loc[level_df["framework"] == fw_a, metric].dropna().to_numpy()
         b = level_df.loc[level_df["framework"] == fw_b, metric].dropna().to_numpy()
@@ -82,6 +136,8 @@ def run_tests(df: pd.DataFrame, dataset: str, concurrencies: list[int],
           continue  # U 검정 자체가 성립하려면 그룹당 최소 2개 표본 필요
 
         u_stat, p_value = stats.mannwhitneyu(a, b, alternative="two-sided")
+        p_exact = _exact_mwu_p(a, b)
+        p_bonf = min(1.0, p_exact * n_pairs)
         rows.append({
           "dataset":            dataset,
           "concurrency":        concurrency,
@@ -96,6 +152,14 @@ def run_tests(df: pd.DataFrame, dataset: str, concurrencies: list[int],
           "p_value":            round(float(p_value), 4),
           "min_reachable_p":    round(_min_reachable_p(len(a), len(b)), 4),
           "significant_at_0.05": bool(p_value < 0.05),
+          # ↓ 2026-12-07 추가 — 위 컬럼(보정 전)은 기존 CSV와 같게 유지
+          "a12":                round(float(u_stat) / (len(a) * len(b)), 3),
+          "kw_h":               round(kw_h, 3),
+          "kw_p":               round(kw_p, 4),
+          "p_exact":            round(p_exact, 4),
+          "n_pairs":            n_pairs,
+          "p_bonferroni":       round(p_bonf, 4),
+          "significant_corrected": bool(kw_p < 0.05 and p_bonf < 0.05),
         })
 
   return pd.DataFrame(rows)
@@ -151,11 +215,16 @@ def main() -> None:
     "p-value와 함께 보고하는 걸 권장합니다."
   )
 
-  sig = result_df[result_df["significant_at_0.05"]]
-  if not sig.empty:
-    print(f"\np<0.05인 비교 {len(sig)}건:")
-    print(sig[["concurrency", "metric", "framework_a", "framework_b", "p_value"]]
-          .to_string(index=False))
+  n_pairs = int(result_df["n_pairs"].iloc[0])
+  n_sig = int(result_df["significant_at_0.05"].sum())
+  n_cor = int(result_df["significant_corrected"].sum())
+  print(f"\n보정 전 p<0.05: {n_sig}/{len(result_df)}건  |  보정 후(Kruskal-Wallis "
+        f"p<0.05 + 쌍별 Bonferroni x{n_pairs}): {n_cor}/{len(result_df)}건")
+  lost = result_df[result_df["significant_at_0.05"] & ~result_df["significant_corrected"]]
+  if not lost.empty:
+    print("\n보정 후 유의성을 잃은 비교:")
+    print(lost[["concurrency", "metric", "framework_a", "framework_b",
+                "p_value", "p_exact", "p_bonferroni", "kw_p"]].to_string(index=False))
 
 
 if __name__ == "__main__":
